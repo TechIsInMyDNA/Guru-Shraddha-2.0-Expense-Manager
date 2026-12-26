@@ -1437,6 +1437,11 @@
     let isSyncing = false;
     let syncIntervalTimer = null;
 
+    // --- ULTRA-FAST SYNC CACHES & QUEUE ---
+    let isDataBranchVerified = false;
+    let pendingSyncAfterCurrent = false;
+    const cryptoKeyCache = new Map();
+
     // --- ESSENTIAL CORE HELPERS (TOP-LEVEL) ---
     function getActiveDataset() {
       const bid = systemData.activeBookId || "book_gs2";
@@ -2367,8 +2372,29 @@
       syncCloud();
     }
 
-    // --- HELPER: ENSURE DATA BRANCH EXISTS BEFORE PUSHING ---
+    // --- HELPER: FAST BASE64 UTF-8 ENCODE / DECODE ---
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(binary);
+    }
+
+    function base64ToUtf8(b64) {
+      const binary = atob(b64.replace(/\s+/g, ''));
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new TextDecoder().decode(bytes);
+    }
+
+    // --- HELPER: ENSURE DATA BRANCH EXISTS (CACHED PER SESSION FOR MAX SPEED) ---
     async function ensureDataBranch(token) {
+      if (isDataBranchVerified) return true;
       const branchUrl = `https://api.github.com/repos/${GITHUB_REPO}/branches/${GITHUB_DATA_BRANCH}`;
       const checkRes = await fetch(branchUrl, {
         headers: {
@@ -2376,7 +2402,10 @@
           'Accept': 'application/vnd.github.v3+json'
         }
       });
-      if (checkRes.status === 200) return true;
+      if (checkRes.status === 200) {
+        isDataBranchVerified = true;
+        return true;
+      }
 
       const repoRes = await fetch(`https://api.github.com/repos/${GITHUB_REPO}`, {
         headers: {
@@ -2409,10 +2438,11 @@
           sha: refData.object.sha
         })
       });
+      if (createRes.ok) isDataBranchVerified = true;
       return createRes.ok;
     }
 
-    // --- BULLETPROOF CONFLICT-FREE SYNC (LAST-WRITE-WINS ENGINE ON DATA BRANCH) ---
+    // --- ULTRA-FAST CONFLICT-FREE SYNC (CACHED BRANCH + QUEUED PUSH + LWW MERGE) ---
     async function syncCloud(retryCount = 0) {
       const token = getPatToken();
       if (!token) {
@@ -2420,18 +2450,24 @@
         return;
       }
 
-      if (isSyncing && retryCount === 0) return;
+      if (isSyncing && retryCount === 0) {
+        pendingSyncAfterCurrent = true;
+        return;
+      }
       isSyncing = true;
+      pendingSyncAfterCurrent = false;
 
       updateSyncBadge("Syncing Live...", "var(--accent)");
-      document.getElementById('syncIcon').classList.add('sync-pulse');
-
-      await ensureDataBranch(token);
-
-      const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_FILE}?ref=${GITHUB_DATA_BRANCH}`;
+      const iconEl = document.getElementById('syncIcon');
+      if (iconEl) iconEl.classList.add('sync-pulse');
 
       try {
-        const getRes = await fetch(url + `&_t=${Date.now()}`, {
+        if (!isDataBranchVerified) {
+          await ensureDataBranch(token);
+        }
+
+        const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_FILE}?ref=${GITHUB_DATA_BRANCH}&_t=${Date.now()}`;
+        const getRes = await fetch(url, {
           cache: 'no-store',
           headers: {
             'Authorization': `token ${token}`,
@@ -2442,7 +2478,7 @@
         if (getRes.status === 200) {
           const fileData = await getRes.json();
           fileSha = fileData.sha;
-          const rawContent = decodeURIComponent(escape(atob(fileData.content)));
+          const rawContent = base64ToUtf8(fileData.content);
           let cloudData;
           try {
             const parsed = JSON.parse(rawContent);
@@ -2458,7 +2494,7 @@
         }
 
         const securePacket = await encryptPayload(systemData, MASTER_PASSPHRASE);
-        const encodedContent = btoa(unescape(encodeURIComponent(JSON.stringify(securePacket, null, 2))));
+        const encodedContent = utf8ToBase64(JSON.stringify(securePacket));
 
         const putUrl = `https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_FILE}`;
         const putRes = await fetch(putUrl, {
@@ -2476,9 +2512,9 @@
           })
         });
 
-        if (putRes.status === 409 && retryCount < 3) {
+        if (putRes.status === 409 && retryCount < 4) {
           isSyncing = false;
-          await new Promise(r => setTimeout(r, 600));
+          await new Promise(r => setTimeout(r, 250 * (retryCount + 1)));
           return syncCloud(retryCount + 1);
         }
 
@@ -2492,7 +2528,8 @@
           renderPartyDropdowns();
           renderAllViews();
           updateSyncBadge("Live Synced (data branch) 🟢", "var(--success)");
-          document.getElementById('lastSyncedTime').textContent = "Last: " + new Date().toLocaleTimeString('en-IN');
+          const lstEl = document.getElementById('lastSyncedTime');
+          if (lstEl) lstEl.textContent = "Last: " + new Date().toLocaleTimeString('en-IN');
         } else {
           throw new Error(`Push Error HTTP ${putRes.status}`);
         }
@@ -2501,17 +2538,21 @@
         updateSyncBadge("Sync Error: " + err.message, "var(--danger)");
       } finally {
         isSyncing = false;
-        document.getElementById('syncIcon').classList.remove('sync-pulse');
+        if (iconEl) iconEl.classList.remove('sync-pulse');
+        if (pendingSyncAfterCurrent) {
+          pendingSyncAfterCurrent = false;
+          setTimeout(() => syncCloud(0), 150);
+        }
       }
     }
 
     async function syncCloudSilent() {
       const token = getPatToken();
-      if (!token || isSyncing) return;
-      const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_FILE}?ref=${GITHUB_DATA_BRANCH}`;
+      if (!token || isSyncing || document.hidden) return;
+      const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_FILE}?ref=${GITHUB_DATA_BRANCH}&_t=${Date.now()}`;
 
       try {
-        const getRes = await fetch(url + `&_t=${Date.now()}`, {
+        const getRes = await fetch(url, {
           cache: 'no-store',
           headers: {
             'Authorization': `token ${token}`,
@@ -2523,7 +2564,7 @@
           const fileData = await getRes.json();
           if (fileSha && fileData.sha !== fileSha) {
             fileSha = fileData.sha;
-            const rawContent = decodeURIComponent(escape(atob(fileData.content)));
+            const rawContent = base64ToUtf8(fileData.content);
             let cloudData;
             try {
               const parsed = JSON.parse(rawContent);
@@ -2533,9 +2574,14 @@
             }
             mergeState(cloudData);
             saveLocal();
+            renderBookSelectors();
+            renderExpenseCategoryDropdowns();
+            renderWorkerDropdowns();
+            renderPartyDropdowns();
             renderAllViews();
             updateSyncBadge("Live Synced (data branch) 🟢", "var(--success)");
-            document.getElementById('lastSyncedTime').textContent = "Updated: " + new Date().toLocaleTimeString('en-IN');
+            const lstEl = document.getElementById('lastSyncedTime');
+            if (lstEl) lstEl.textContent = "Updated: " + new Date().toLocaleTimeString('en-IN');
           } else {
             fileSha = fileData.sha;
           }
@@ -2814,6 +2860,7 @@
       const pat = document.getElementById('cfgPat').value.trim();
       if (pat) {
         localStorage.setItem('gs_github_pat', pat);
+        isDataBranchVerified = false;
         alert("GitHub Token successfully saved! Ab Live Sync activate ho gaya hai.");
         syncCloud();
       } else {
@@ -2825,11 +2872,15 @@
       return localStorage.getItem('gs_github_pat') || '';
     }
 
-    // --- CRYPTO UTILITIES (AES-256-GCM) ---
+    // --- CRYPTO UTILITIES (AES-256-GCM WITH KEY CACHING FOR SPEED) ---
     async function deriveCryptoKey(passphrase, salt) {
+      const saltKey = passphrase + "|" + btoa(String.fromCharCode(...salt));
+      if (cryptoKeyCache.has(saltKey)) {
+        return cryptoKeyCache.get(saltKey);
+      }
       const enc = new TextEncoder();
       const keyMaterial = await crypto.subtle.importKey("raw", enc.encode(passphrase), "PBKDF2", false, ["deriveKey"]);
-      return crypto.subtle.deriveKey(
+      const derived = await crypto.subtle.deriveKey(
         {
           name: "PBKDF2",
           salt: salt,
@@ -2844,6 +2895,12 @@
         false,
         ["encrypt", "decrypt"]
       );
+      if (cryptoKeyCache.size > 10) {
+        const firstKey = cryptoKeyCache.keys().next().value;
+        cryptoKeyCache.delete(firstKey);
+      }
+      cryptoKeyCache.set(saltKey, derived);
+      return derived;
     }
 
     async function encryptPayload(dataObj, passphrase) {
@@ -3505,15 +3562,22 @@
       startRealTimePolling();
     });
 
+    // Wake up instant sync when user switches back to app/tab
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && getPatToken() && !isSyncing) {
+        syncCloudSilent();
+      }
+    });
+
     function startRealTimePolling() {
       if (syncIntervalTimer) {
         clearInterval(syncIntervalTimer);
       }
       syncIntervalTimer = setInterval(() => {
-        if (getPatToken() && !isSyncing) {
+        if (getPatToken() && !isSyncing && !document.hidden) {
           syncCloudSilent();
         }
-      }, 5000);
+      }, 3000);
     }
 
     function loadLocalStorage() {
