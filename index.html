@@ -63,6 +63,8 @@
 
     .calc-pill-btn { background: var(--card); border: 1px solid var(--border); color: var(--accent); font-weight: bold; font-size: 11px; padding: 4px 8px; border-radius: 5px; cursor: pointer; }
     .calc-pill-btn:hover { background: var(--card-inner); }
+    .calc-pill-btn.mem-btn { color: var(--warning); border-color: rgba(245, 158, 11, 0.5); }
+    .calc-mem-badge { font-size: 10px; color: var(--warning); font-weight: 700; margin-left: 6px; }
 
     .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 8px; border: 1px solid var(--border); margin-top: 10px; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
@@ -191,11 +193,11 @@
                 <input type="date" id="repDate" required>
               </div>
               <div>
-                <label style="display:flex; justify-content:space-between; align-items:center;">
+                <label style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
                   <span>Amount (₹) / Calculator 🧮</span>
-                  <span id="repCalcPreview" style="color:var(--accent); font-weight:bold; font-size:11px;"></span>
+                  <span><span id="repCalcPreview" style="color:var(--accent); font-weight:bold; font-size:11px;"></span><span class="calc-mem-badge" id="memBadge_repAmount"></span></span>
                 </label>
-                <input type="text" id="repAmount" placeholder="e.g. 500, 1000+250, 1200-10%" required oninput="handleInlineCalcInput(this.value, 'repCalcPreview')">
+                <input type="text" id="repAmount" inputmode="decimal" placeholder="e.g. 500, 1000+250, 1200-10%" required oninput="handleInlineCalcInput(this.value, 'repCalcPreview')">
                 <div style="display:flex; gap:4px; margin-top:5px; flex-wrap:wrap;">
                   <button type="button" class="calc-pill-btn" onclick="appendCalcChar('+')">+</button>
                   <button type="button" class="calc-pill-btn" onclick="appendCalcChar('-')">-</button>
@@ -204,6 +206,10 @@
                   <button type="button" class="calc-pill-btn" onclick="appendCalcChar('%')">%</button>
                   <button type="button" class="calc-pill-btn" style="color:var(--success); border-color:var(--success);" onclick="solveInlineCalc('repAmount', 'repCalcPreview')">= Solve</button>
                   <button type="button" class="calc-pill-btn" style="color:var(--danger);" onclick="clearInlineCalc('repAmount', 'repCalcPreview')">C</button>
+                  <button type="button" class="calc-pill-btn mem-btn" onclick="calcMemoryAdd('repAmount', 'repCalcPreview')">M+</button>
+                  <button type="button" class="calc-pill-btn mem-btn" onclick="calcMemorySub('repAmount', 'repCalcPreview')">M-</button>
+                  <button type="button" class="calc-pill-btn mem-btn" onclick="calcMemoryRecall('repAmount', 'repCalcPreview')">MR</button>
+                  <button type="button" class="calc-pill-btn mem-btn" onclick="calcMemoryClear()">MC</button>
                 </div>
               </div>
             </div>
@@ -299,14 +305,42 @@
               </div>
             </div>
             <div>
-              <label>Total Charge ₹ (Auto-Calculated)</label>
-              <input type="number" id="labTotalCharge" placeholder="Total ₹" style="font-weight:bold; color:var(--accent);">
+              <label style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+                <span>Total Charge ₹ 🧮</span>
+                <span><span id="labTotalCalcPreview" style="color:var(--accent); font-weight:bold; font-size:10px;"></span><span class="calc-mem-badge" id="memBadge_labTotalCharge"></span></span>
+              </label>
+              <input type="text" id="labTotalCharge" inputmode="decimal" placeholder="Total ₹ or 400+500" style="font-weight:bold; color:var(--accent);" oninput="handleInlineCalcInput(this.value, 'labTotalCalcPreview')">
+              <div style="display:flex; gap:3px; margin-top:4px; flex-wrap:wrap;">
+                <button type="button" class="calc-pill-btn" onclick="appendCalcCharTo('labTotalCharge', 'labTotalCalcPreview', '+')">+</button>
+                <button type="button" class="calc-pill-btn" onclick="appendCalcCharTo('labTotalCharge', 'labTotalCalcPreview', '-')">-</button>
+                <button type="button" class="calc-pill-btn" onclick="appendCalcCharTo('labTotalCharge', 'labTotalCalcPreview', '*')">×</button>
+                <button type="button" class="calc-pill-btn" style="color:var(--success); border-color:var(--success);" onclick="solveInlineCalc('labTotalCharge', 'labTotalCalcPreview')">=</button>
+                <button type="button" class="calc-pill-btn" style="color:var(--danger);" onclick="clearInlineCalc('labTotalCharge', 'labTotalCalcPreview')">C</button>
+                <button type="button" class="calc-pill-btn mem-btn" onclick="calcMemoryAdd('labTotalCharge', 'labTotalCalcPreview')">M+</button>
+                <button type="button" class="calc-pill-btn mem-btn" onclick="calcMemorySub('labTotalCharge', 'labTotalCalcPreview')">M-</button>
+                <button type="button" class="calc-pill-btn mem-btn" onclick="calcMemoryRecall('labTotalCharge', 'labTotalCalcPreview')">MR</button>
+                <button type="button" class="calc-pill-btn mem-btn" onclick="calcMemoryClear()">MC</button>
+              </div>
             </div>
           </div>
           <div class="grid-2">
             <div>
-              <label>Paid / Settlement Amount (₹)</label>
-              <input type="number" id="labHisaabTotal" placeholder="Given to Worker ₹">
+              <label style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+                <span>Paid / Settlement Amount (₹) 🧮</span>
+                <span><span id="labHisaabCalcPreview" style="color:var(--accent); font-weight:bold; font-size:10px;"></span><span class="calc-mem-badge" id="memBadge_labHisaabTotal"></span></span>
+              </label>
+              <input type="text" id="labHisaabTotal" inputmode="decimal" placeholder="Given to Worker ₹ or 1000+500" oninput="handleInlineCalcInput(this.value, 'labHisaabCalcPreview')">
+              <div style="display:flex; gap:3px; margin-top:4px; flex-wrap:wrap;">
+                <button type="button" class="calc-pill-btn" onclick="appendCalcCharTo('labHisaabTotal', 'labHisaabCalcPreview', '+')">+</button>
+                <button type="button" class="calc-pill-btn" onclick="appendCalcCharTo('labHisaabTotal', 'labHisaabCalcPreview', '-')">-</button>
+                <button type="button" class="calc-pill-btn" onclick="appendCalcCharTo('labHisaabTotal', 'labHisaabCalcPreview', '*')">×</button>
+                <button type="button" class="calc-pill-btn" style="color:var(--success); border-color:var(--success);" onclick="solveInlineCalc('labHisaabTotal', 'labHisaabCalcPreview')">=</button>
+                <button type="button" class="calc-pill-btn" style="color:var(--danger);" onclick="clearInlineCalc('labHisaabTotal', 'labHisaabCalcPreview')">C</button>
+                <button type="button" class="calc-pill-btn mem-btn" onclick="calcMemoryAdd('labHisaabTotal', 'labHisaabCalcPreview')">M+</button>
+                <button type="button" class="calc-pill-btn mem-btn" onclick="calcMemorySub('labHisaabTotal', 'labHisaabCalcPreview')">M-</button>
+                <button type="button" class="calc-pill-btn mem-btn" onclick="calcMemoryRecall('labHisaabTotal', 'labHisaabCalcPreview')">MR</button>
+                <button type="button" class="calc-pill-btn mem-btn" onclick="calcMemoryClear()">MC</button>
+              </div>
             </div>
             <div>
               <label>Payment Status</label>
@@ -469,8 +503,23 @@
                 <select id="samPartySelect" required></select>
               </div>
               <div>
-                <label>Kitne Ka (Bill/Amount ₹)</label>
-                <input type="number" id="samAmount" step="any" placeholder="e.g. 4200" required>
+                <label style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+                  <span>Kitne Ka (Bill ₹) 🧮</span>
+                  <span><span id="samAmtCalcPreview" style="color:var(--accent); font-weight:bold; font-size:10px;"></span><span class="calc-mem-badge" id="memBadge_samAmount"></span></span>
+                </label>
+                <input type="text" id="samAmount" inputmode="decimal" placeholder="e.g. 4200, 3500+700" required oninput="handleInlineCalcInput(this.value, 'samAmtCalcPreview')">
+                <div style="display:flex; gap:3px; margin-top:4px; flex-wrap:wrap;">
+                  <button type="button" class="calc-pill-btn" onclick="appendCalcCharTo('samAmount', 'samAmtCalcPreview', '+')">+</button>
+                  <button type="button" class="calc-pill-btn" onclick="appendCalcCharTo('samAmount', 'samAmtCalcPreview', '-')">-</button>
+                  <button type="button" class="calc-pill-btn" onclick="appendCalcCharTo('samAmount', 'samAmtCalcPreview', '*')">×</button>
+                  <button type="button" class="calc-pill-btn" onclick="appendCalcCharTo('samAmount', 'samAmtCalcPreview', '%')">%</button>
+                  <button type="button" class="calc-pill-btn" style="color:var(--success); border-color:var(--success);" onclick="solveInlineCalc('samAmount', 'samAmtCalcPreview')">=</button>
+                  <button type="button" class="calc-pill-btn" style="color:var(--danger);" onclick="clearInlineCalc('samAmount', 'samAmtCalcPreview')">C</button>
+                  <button type="button" class="calc-pill-btn mem-btn" onclick="calcMemoryAdd('samAmount', 'samAmtCalcPreview')">M+</button>
+                  <button type="button" class="calc-pill-btn mem-btn" onclick="calcMemorySub('samAmount', 'samAmtCalcPreview')">M-</button>
+                  <button type="button" class="calc-pill-btn mem-btn" onclick="calcMemoryRecall('samAmount', 'samAmtCalcPreview')">MR</button>
+                  <button type="button" class="calc-pill-btn mem-btn" onclick="calcMemoryClear()">MC</button>
+                </div>
               </div>
             </div>
             <div class="grid-2">
@@ -479,8 +528,23 @@
                 <input type="text" id="samIn" placeholder="e.g. SINTEX 500 LTR TANKI" required>
               </div>
               <div>
-                <label>Amount Paid / Settled (₹)</label>
-                <input type="number" id="samPaid" step="any" placeholder="Paid to Party ₹">
+                <label style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+                  <span>Amount Paid / Settled (₹) 🧮</span>
+                  <span><span id="samPaidCalcPreview" style="color:var(--accent); font-weight:bold; font-size:10px;"></span><span class="calc-mem-badge" id="memBadge_samPaid"></span></span>
+                </label>
+                <input type="text" id="samPaid" inputmode="decimal" placeholder="Paid to Party ₹ or 2000+500" oninput="handleInlineCalcInput(this.value, 'samPaidCalcPreview')">
+                <div style="display:flex; gap:3px; margin-top:4px; flex-wrap:wrap;">
+                  <button type="button" class="calc-pill-btn" onclick="appendCalcCharTo('samPaid', 'samPaidCalcPreview', '+')">+</button>
+                  <button type="button" class="calc-pill-btn" onclick="appendCalcCharTo('samPaid', 'samPaidCalcPreview', '-')">-</button>
+                  <button type="button" class="calc-pill-btn" onclick="appendCalcCharTo('samPaid', 'samPaidCalcPreview', '*')">×</button>
+                  <button type="button" class="calc-pill-btn" onclick="appendCalcCharTo('samPaid', 'samPaidCalcPreview', '%')">%</button>
+                  <button type="button" class="calc-pill-btn" style="color:var(--success); border-color:var(--success);" onclick="solveInlineCalc('samPaid', 'samPaidCalcPreview')">=</button>
+                  <button type="button" class="calc-pill-btn" style="color:var(--danger);" onclick="clearInlineCalc('samPaid', 'samPaidCalcPreview')">C</button>
+                  <button type="button" class="calc-pill-btn mem-btn" onclick="calcMemoryAdd('samPaid', 'samPaidCalcPreview')">M+</button>
+                  <button type="button" class="calc-pill-btn mem-btn" onclick="calcMemorySub('samPaid', 'samPaidCalcPreview')">M-</button>
+                  <button type="button" class="calc-pill-btn mem-btn" onclick="calcMemoryRecall('samPaid', 'samPaidCalcPreview')">MR</button>
+                  <button type="button" class="calc-pill-btn mem-btn" onclick="calcMemoryClear()">MC</button>
+                </div>
               </div>
             </div>
             <div class="grid-3">
@@ -741,597 +805,60 @@
     const GITHUB_REPO_NAME = "Guru-Shraddha-2.0-Expense-Manager";
     const GITHUB_REPO = `${GITHUB_OWNER}/${GITHUB_REPO_NAME}`;
     const GITHUB_FILE = "data.json";
-    const GITHUB_DATA_BRANCH = "data"; // TARGET BRANCH FOR REAL-TIME DATA TO PREVENT AUTO-DEPLOYMENT
+    const GITHUB_DATA_BRANCH = "data";
 
     // 100% COMPLETE EXCEL SEED DATA (Only in GURU SHRADDHA 2.0)
     const initialSeedData = {
       repairing: [
-        {
-          "id": "rep_3",
-          "type": "EXPENSE",
-          "category": "Hardware & Plywood",
-          "date": "2025-01-11",
-          "amount": 500,
-          "ref": "CASH",
-          "reason": "BOPCHE BHIYA PARDHE HOLDER DANDHE FIX",
-          "updatedBy": "Excel Seed",
-          "updatedAtTime": 1736553600000
-        },
-        {
-          "id": "rep_4",
-          "type": "EXPENSE",
-          "category": "Hardware & Plywood",
-          "date": "2025-01-13",
-          "amount": 1100,
-          "ref": "CASH",
-          "reason": "MANOJ PLYWOOD PARDA HISAAB TTL 1104",
-          "updatedBy": "Excel Seed",
-          "updatedAtTime": 1736726400000
-        },
-        {
-          "id": "rep_5",
-          "type": "EXPENSE",
-          "category": "Plumbing & Pipes",
-          "date": "2025-01-25",
-          "amount": 100,
-          "ref": "CASH",
-          "reason": "RICKSHAW WALA TANKI TO HOME HARIOM PIPES SINTEX KI @ BAGDE",
-          "updatedBy": "Excel Seed",
-          "updatedAtTime": 1737763200000
-        },
-        {
-          "id": "rep_6",
-          "type": "EXPENSE",
-          "category": "Hardware & Plywood",
-          "date": "2025-01-25",
-          "amount": 150,
-          "ref": "CASH",
-          "reason": "RICKSHAW WALA PLY HOME TO SHOP PALANG KI @ BAGDE",
-          "updatedBy": "Excel Seed",
-          "updatedAtTime": 1737763200001
-        },
-        {
-          "id": "rep_7",
-          "type": "EXPENSE",
-          "category": "Plumbing & Pipes",
-          "date": "2025-01-26",
-          "amount": 500,
-          "ref": "CASH",
-          "reason": "BOHNI NANDU FOR TANKI FIT AND CHILLAR CHILLAR",
-          "updatedBy": "Excel Seed",
-          "updatedAtTime": 1737849600000
-        },
-        {
-          "id": "rep_8",
-          "type": "EXPENSE",
-          "category": "Plumbing & Pipes",
-          "date": "2025-01-26",
-          "amount": 1250,
-          "ref": "CASH",
-          "reason": "NANDU ALL HISAAB CLEAR TANKI FIT + FLUSH KE NICHE KA 600+100+300 KUCH KUCH",
-          "updatedBy": "Excel Seed",
-          "updatedAtTime": 173784960001
-        },
-        {
-          "id": "rep_9",
-          "type": "EXPENSE",
-          "category": "General Expense",
-          "date": "2025-01-28",
-          "amount": 500,
-          "ref": "CASH",
-          "reason": "TO CHOTU MUNNA GUPCHUP FOR REGULATOR CHANGE + CHILLAR CHILLAR",
-          "updatedBy": "Excel Seed",
-          "updatedAtTime": 1738022400000
-        },
-        {
-          "id": "rep_10",
-          "type": "EXPENSE",
-          "category": "Hardware & Plywood",
-          "date": "2025-02-07",
-          "amount": 260,
-          "ref": "IN HISAAB",
-          "reason": "CURTAIN RING BROWN 1 PKT FROM HEMANT UNCLE SS PLYWOOD",
-          "updatedBy": "Excel Seed",
-          "updatedAtTime": 1738886400000
-        },
-        {
-          "id": "rep_11",
-          "type": "EXPENSE",
-          "category": "Advance Payment",
-          "date": "2025-02-20",
-          "amount": 50000,
-          "ref": "PYTM/HDFC/505130169368",
-          "reason": "ADVANCE PAYMENT FOR URJAA TO RAMANI MOTORS",
-          "updatedBy": "Excel Seed",
-          "updatedAtTime": 1740009600000
-        },
-        {
-          "id": "rep_12",
-          "type": "EXPENSE",
-          "category": "Advance Payment",
-          "date": "2025-02-21",
-          "amount": 62080,
-          "ref": "IMPS/HDFC/IMPS505213377099",
-          "reason": "FINAL PAYMENT FOR URJAA TO RAMANI MOTORS",
-          "updatedBy": "Excel Seed",
-          "updatedAtTime": 1740096000000
-        },
-        {
-          "id": "rep_13",
-          "type": "EXPENSE",
-          "category": "Govt & DMC Fees",
-          "date": "2025-03-06",
-          "amount": 3000,
-          "ref": "CASH ",
-          "reason": "DMC ANNUAL RENEWAL FROM 14/02/2024 TO 13/02/2025",
-          "updatedBy": "Excel Seed",
-          "updatedAtTime": 1741219200000
-        },
-        {
-          "id": "rep_14",
-          "type": "EXPENSE",
-          "category": "Electric & Motor",
-          "date": "2025-05-23",
-          "amount": 9245,
-          "ref": "PYTM/AU/614427102284",
-          "reason": "LAXMI LADA 0.75HP PUMP8400+RASSA130FT650+COPPERWIRE3FT105+TAPE JALI TAFLONTAPE ETC ETC 30+30+10+20 VIA SHREE ANAND ELEC",
-          "updatedBy": "Excel Seed",
-          "updatedAtTime": 1747958400000
-        },
-        {
-          "id": "rep_15",
-          "type": "EXPENSE",
-          "category": "Plumbing & Pipes",
-          "date": "2025-05-23",
-          "amount": 1570,
-          "ref": "CASH+ONLINE",
-          "reason": "NANDU KAAM ALL DETAILS IN LABARCH ATTENDANCE",
-          "updatedBy": "Excel Seed",
-          "updatedAtTime": 174795840001
-        },
-        {
-          "id": "rep_16",
-          "type": "EXPENSE",
-          "category": "Tiles & Masonry",
-          "date": "2025-05-25",
-          "amount": 400,
-          "ref": "CASH",
-          "reason": "DESHKAR REF ATTENDANCE 25/05/2025",
-          "updatedBy": "Excel Seed",
-          "updatedAtTime": 1748131200000
-        },
-        {
-          "id": "rep_17",
-          "type": "EXPENSE",
-          "category": "Food & Tiffin",
-          "date": "2025-06-04",
-          "amount": 3480,
-          "ref": "CASH",
-          "reason": "FOR 58 TIFFIN FROM 16 MAY TO 3 JUNE BEECH ME 1JUNE/2JUNE GAP",
-          "updatedBy": "Excel Seed",
-          "updatedAtTime": 1748995200000
-        },
-        {
-          "id": "rep_18",
-          "type": "EXPENSE",
-          "category": "Vehicle & Repair",
-          "date": "2025-06-28",
-          "amount": 1300,
-          "ref": "CASH",
-          "reason": "SUKTAM MISTRI FOR BOTH GAADI REPAIR WHITE ON 2706 AND BLACK ON 2806",
-          "updatedBy": "Excel Seed",
-          "updatedAtTime": 1751068800000
-        }
+        {"id":"rep_3","type":"EXPENSE","category":"Hardware & Plywood","date":"2025-01-11","amount":500,"ref":"CASH","reason":"BOPCHE BHIYA PARDHE HOLDER DANDHE FIX","updatedBy":"Excel Seed","updatedAtTime":1736553600000},
+        {"id":"rep_4","type":"EXPENSE","category":"Hardware & Plywood","date":"2025-01-13","amount":1100,"ref":"CASH","reason":"MANOJ PLYWOOD PARDA HISAAB TTL 1104","updatedBy":"Excel Seed","updatedAtTime":1736726400000},
+        {"id":"rep_5","type":"EXPENSE","category":"Plumbing & Pipes","date":"2025-01-25","amount":100,"ref":"CASH","reason":"RICKSHAW WALA TANKI TO HOME HARIOM PIPES SINTEX KI @ BAGDE","updatedBy":"Excel Seed","updatedAtTime":1737763200000},
+        {"id":"rep_6","type":"EXPENSE","category":"Hardware & Plywood","date":"2025-01-25","amount":150,"ref":"CASH","reason":"RICKSHAW WALA PLY HOME TO SHOP PALANG KI @ BAGDE","updatedBy":"Excel Seed","updatedAtTime":1737763200001},
+        {"id":"rep_7","type":"EXPENSE","category":"Plumbing & Pipes","date":"2025-01-26","amount":500,"ref":"CASH","reason":"BOHNI NANDU FOR TANKI FIT AND CHILLAR CHILLAR","updatedBy":"Excel Seed","updatedAtTime":1737849600000},
+        {"id":"rep_8","type":"EXPENSE","category":"Plumbing & Pipes","date":"2025-01-26","amount":1250,"ref":"CASH","reason":"NANDU ALL HISAAB CLEAR TANKI FIT + FLUSH KE NICHE KA 600+100+300 KUCH KUCH","updatedBy":"Excel Seed","updatedAtTime":1737849600001},
+        {"id":"rep_9","type":"EXPENSE","category":"General Expense","date":"2025-01-28","amount":500,"ref":"CASH","reason":"TO CHOTU MUNNA GUPCHUP FOR REGULATOR CHANGE + CHILLAR CHILLAR","updatedBy":"Excel Seed","updatedAtTime":1738022400000},
+        {"id":"rep_10","type":"EXPENSE","category":"Hardware & Plywood","date":"2025-02-07","amount":260,"ref":"IN HISAAB","reason":"CURTAIN RING BROWN 1 PKT FROM HEMANT UNCLE SS PLYWOOD","updatedBy":"Excel Seed","updatedAtTime":1738886400000},
+        {"id":"rep_11","type":"EXPENSE","category":"Advance Payment","date":"2025-02-20","amount":50000,"ref":"PYTM/HDFC/505130169368","reason":"ADVANCE PAYMENT FOR URJAA TO RAMANI MOTORS","updatedBy":"Excel Seed","updatedAtTime":1740009600000},
+        {"id":"rep_12","type":"EXPENSE","category":"Advance Payment","date":"2025-02-21","amount":62080,"ref":"IMPS/HDFC/IMPS505213377099","reason":"FINAL PAYMENT FOR URJAA TO RAMANI MOTORS","updatedBy":"Excel Seed","updatedAtTime":1740096000000},
+        {"id":"rep_13","type":"EXPENSE","category":"Govt & DMC Fees","date":"2025-03-06","amount":3000,"ref":"CASH ","reason":"DMC ANNUAL RENEWAL FROM 14/02/2024 TO 13/02/2025","updatedBy":"Excel Seed","updatedAtTime":1741219200000},
+        {"id":"rep_14","type":"EXPENSE","category":"Electric & Motor","date":"2025-05-23","amount":9245,"ref":"PYTM/AU/614427102284","reason":"LAXMI LADA 0.75HP PUMP8400+RASSA130FT650+COPPERWIRE3FT105+TAPE JALI TAFLONTAPE ETC ETC 30+30+10+20 VIA SHREE ANAND ELEC","updatedBy":"Excel Seed","updatedAtTime":1747958400000},
+        {"id":"rep_15","type":"EXPENSE","category":"Plumbing & Pipes","date":"2025-05-23","amount":1570,"ref":"CASH+ONLINE","reason":"NANDU KAAM ALL DETAILS IN LABARCH ATTENDANCE","updatedBy":"Excel Seed","updatedAtTime":1747958400001},
+        {"id":"rep_16","type":"EXPENSE","category":"Tiles & Masonry","date":"2025-05-25","amount":400,"ref":"CASH","reason":"DESHKAR REF ATTENDANCE 25/05/2025","updatedBy":"Excel Seed","updatedAtTime":1748131200000},
+        {"id":"rep_17","type":"EXPENSE","category":"Food & Tiffin","date":"2025-06-04","amount":3480,"ref":"CASH","reason":"FOR 58 TIFFIN FROM 16 MAY TO 3 JUNE BEECH ME 1JUNE/2JUNE GAP","updatedBy":"Excel Seed","updatedAtTime":1748995200000},
+        {"id":"rep_18","type":"EXPENSE","category":"Vehicle & Repair","date":"2025-06-28","amount":1300,"ref":"CASH","reason":"SUKTAM MISTRI FOR BOTH GAADI REPAIR WHITE ON 2706 AND BLACK ON 2806","updatedBy":"Excel Seed","updatedAtTime":1751068800000}
       ],
       samaan: [
-        {
-          "id": "sam_3",
-          "date": "2025-01-25",
-          "refFrom": "SR TRADERS",
-          "samaanIn": "SINTEX 500 LTR TANKI 5YR WARRANTY",
-          "amount": 4200,
-          "paidAmount": 4200,
-          "refTo": "BAGDE",
-          "status": "RECEIVED / IN USE",
-          "reason": "OLD TANKI DAMAGE",
-          "remarks": "BAL",
-          "updatedBy": "Excel Seed",
-          "updatedAtTime": 1737763200000
-        }
+        {"id":"sam_3","date":"2025-01-25","refFrom":"SR TRADERS","samaanIn":"SINTEX 500 LTR TANKI 5YR WARRANTY","amount":4200,"paidAmount":4200,"refTo":"BAGDE","status":"RECEIVED / IN USE","reason":"OLD TANKI DAMAGE","remarks":"BAL","updatedBy":"Excel Seed","updatedAtTime":1737763200000}
       ],
       labour: [
-        {
-          "id": "lab_DESHKAR_BHIYA_3",
-          "workerGroup": "DESHKAR BHIYA",
-          "date": "2025-01-09",
-          "labourCount": 1.0,
-          "labourCharge": 400.0,
-          "mistriCount": 0.0,
-          "mistriCharge": 0.0,
-          "totalCharge": 400.0,
-          "hisaabTotal": 0.0,
-          "paymentStatus": "PENDING",
-          "remarks": "SAMAAN ALTI PALTI",
-          "updatedAtTime": 1736380800000
-        },
-        {
-          "id": "lab_DESHKAR_BHIYA_4",
-          "workerGroup": "DESHKAR BHIYA",
-          "date": "2025-01-10",
-          "labourCount": 2.0,
-          "labourCharge": 800.0,
-          "mistriCount": 1.0,
-          "mistriCharge": 500.0,
-          "totalCharge": 1300.0,
-          "hisaabTotal": 0.0,
-          "paymentStatus": "PENDING",
-          "remarks": "TILES LAGAE",
-          "updatedAtTime": 1736467200000
-        },
-        {
-          "id": "lab_DESHKAR_BHIYA_5",
-          "workerGroup": "DESHKAR BHIYA",
-          "date": "2025-01-11",
-          "labourCount": 2.0,
-          "labourCharge": 800.0,
-          "mistriCount": 1.0,
-          "mistriCharge": 500.0,
-          "totalCharge": 1300.0,
-          "hisaabTotal": 0.0,
-          "paymentStatus": "PENDING",
-          "remarks": "TILES LAGAE",
-          "updatedAtTime": 1736553600000
-        },
-        {
-          "id": "lab_DESHKAR_BHIYA_6",
-          "workerGroup": "DESHKAR BHIYA",
-          "date": "2025-01-12",
-          "labourCount": 0.0,
-          "labourCharge": 0.0,
-          "mistriCount": 0.0,
-          "mistriCharge": 0.0,
-          "totalCharge": 400.0,
-          "hisaabTotal": 0.0,
-          "paymentStatus": "PENDING",
-          "remarks": "PAINTING SINGLE HATH DISTEMPER",
-          "updatedAtTime": 1736640000000
-        },
-        {
-          "id": "lab_DESHKAR_BHIYA_7",
-          "workerGroup": "DESHKAR BHIYA",
-          "date": "2025-01-13",
-          "labourCount": 0.0,
-          "labourCharge": 0.0,
-          "mistriCount": 0.0,
-          "mistriCharge": 0.0,
-          "totalCharge": 0.0,
-          "hisaabTotal": 0.0,
-          "paymentStatus": "PAID",
-          "remarks": "NO WORK",
-          "updatedAtTime": 1736726400000
-        },
-        {
-          "id": "lab_DESHKAR_BHIYA_8",
-          "workerGroup": "DESHKAR BHIYA",
-          "date": "2025-01-14",
-          "labourCount": 2.0,
-          "labourCharge": 800.0,
-          "mistriCount": 0.0,
-          "mistriCharge": 0.0,
-          "totalCharge": 800.0,
-          "hisaabTotal": 0.0,
-          "paymentStatus": "PENDING",
-          "remarks": "PAINTING+CHILLAR WORKS+SAMAAN ALTI PALTI - HISAAB DONE TILL TODAY",
-          "updatedAtTime": 1736812800000
-        },
-        {
-          "id": "lab_DESHKAR_BHIYA_9",
-          "workerGroup": "DESHKAR BHIYA",
-          "date": "",
-          "labourCount": 0.0,
-          "labourCharge": 0.0,
-          "mistriCount": 0.0,
-          "mistriCharge": 0.0,
-          "totalCharge": 0.0,
-          "hisaabTotal": 4200.0,
-          "paymentStatus": "PAID",
-          "remarks": "HISAAB CLEAR (4200)",
-          "updatedAtTime": 1736812800001
-        },
-        {
-          "id": "lab_DESHKAR_BHIYA_10",
-          "workerGroup": "DESHKAR BHIYA",
-          "date": "2025-01-15",
-          "labourCount": 2.0,
-          "labourCharge": 800.0,
-          "mistriCount": 0.0,
-          "mistriCharge": 0.0,
-          "totalCharge": 800.0,
-          "hisaabTotal": 0.0,
-          "paymentStatus": "PENDING",
-          "remarks": "2ND HISAAB CHALU YAHA SE",
-          "updatedAtTime": 1736899200000
-        },
-        {
-          "id": "lab_DESHKAR_BHIYA_11",
-          "workerGroup": "DESHKAR BHIYA",
-          "date": "2025-01-16",
-          "labourCount": 2.0,
-          "labourCharge": 800.0,
-          "mistriCount": 0.0,
-          "mistriCharge": 0.0,
-          "totalCharge": 800.0,
-          "hisaabTotal": 0.0,
-          "paymentStatus": "PENDING",
-          "remarks": "",
-          "updatedAtTime": 1736985600000
-        },
-        {
-          "id": "lab_DESHKAR_BHIYA_12",
-          "workerGroup": "DESHKAR BHIYA",
-          "date": "2025-01-17",
-          "labourCount": 2.0,
-          "labourCharge": 1200.0,
-          "mistriCount": 0.0,
-          "mistriCharge": 0.0,
-          "totalCharge": 1200.0,
-          "hisaabTotal": 0.0,
-          "paymentStatus": "PENDING",
-          "remarks": "DIWAAL FODE ",
-          "updatedAtTime": 1737072000000
-        },
-        {
-          "id": "lab_DESHKAR_BHIYA_13",
-          "workerGroup": "DESHKAR BHIYA",
-          "date": "2025-01-18",
-          "labourCount": 2.0,
-          "labourCharge": 1200.0,
-          "mistriCount": 0.0,
-          "mistriCharge": 0.0,
-          "totalCharge": 1200.0,
-          "hisaabTotal": 0.0,
-          "paymentStatus": "PENDING",
-          "remarks": "DIWAAL FODE ",
-          "updatedAtTime": 1737158400000
-        },
-        {
-          "id": "lab_DESHKAR_BHIYA_14",
-          "workerGroup": "DESHKAR BHIYA",
-          "date": "2025-01-19",
-          "labourCount": 2.0,
-          "labourCharge": 800.0,
-          "mistriCount": 0.0,
-          "mistriCharge": 0.0,
-          "totalCharge": 800.0,
-          "hisaabTotal": 0.0,
-          "paymentStatus": "PENDING",
-          "remarks": "DIWAAL FODE C1-G1KE BEECH KA CHENI HATHODA+CHILLAR CHILLAR - SONU+MORESHWAR",
-          "updatedAtTime": 1737244800000
-        },
-        {
-          "id": "lab_DESHKAR_BHIYA_15",
-          "workerGroup": "DESHKAR BHIYA",
-          "date": "2025-01-20",
-          "labourCount": 2.0,
-          "labourCharge": 800.0,
-          "mistriCount": 0.0,
-          "mistriCharge": 0.0,
-          "totalCharge": 800.0,
-          "hisaabTotal": 0.0,
-          "paymentStatus": "PENDING",
-          "remarks": "DIWAAL FODD RHE HAI C1-C2 BAROBAR + CHILLAR CHILLAR - SONU+MORESHWAR",
-          "updatedAtTime": 1737331200000
-        },
-        {
-          "id": "lab_DESHKAR_BHIYA_16",
-          "workerGroup": "DESHKAR BHIYA",
-          "date": "2025-01-21",
-          "labourCount": 2.0,
-          "labourCharge": 800.0,
-          "mistriCount": 0.0,
-          "mistriCharge": 0.0,
-          "totalCharge": 800.0,
-          "hisaabTotal": 0.0,
-          "paymentStatus": "PENDING",
-          "remarks": "DIWAAL FINISHING+1 ANIL MISTRI AAYA THA BUT THEN CANCEL - SONU+MORESHWAR",
-          "updatedAtTime": 1737417600000
-        },
-        {
-          "id": "lab_DESHKAR_BHIYA_17",
-          "workerGroup": "DESHKAR BHIYA",
-          "date": "2025-01-22",
-          "labourCount": 1.0,
-          "labourCharge": 400.0,
-          "mistriCount": 1.0,
-          "mistriCharge": 550.0,
-          "totalCharge": 1450.0,
-          "hisaabTotal": 0.0,
-          "paymentStatus": "PENDING",
-          "remarks": "PALASTR C1G1 AND C1C2 - SONU+ANIL MISTRI",
-          "updatedAtTime": 1737504000000
-        },
-        {
-          "id": "lab_DESHKAR_BHIYA_18",
-          "workerGroup": "DESHKAR BHIYA",
-          "date": "",
-          "labourCount": 0.0,
-          "labourCharge": 0.0,
-          "mistriCount": 0.0,
-          "mistriCharge": 0.0,
-          "totalCharge": 0.0,
-          "hisaabTotal": 7850.0,
-          "paymentStatus": "PAID",
-          "remarks": "HISAAB DONE TILL TODAY (7850)",
-          "updatedAtTime": 1737504000001
-        },
-        {
-          "id": "lab_DESHKAR_BHIYA_20",
-          "workerGroup": "DESHKAR BHIYA",
-          "date": "2025-01-23",
-          "labourCount": 1.0,
-          "labourCharge": 400.0,
-          "mistriCount": 1.0,
-          "mistriCharge": 550.0,
-          "totalCharge": 950.0,
-          "hisaabTotal": 0.0,
-          "paymentStatus": "PENDING",
-          "remarks": "3RD HISAAB CHALU YAHA SE - SONU+ANIL",
-          "updatedAtTime": 1737590400000
-        },
-        {
-          "id": "lab_DESHKAR_BHIYA_21",
-          "workerGroup": "DESHKAR BHIYA",
-          "date": "",
-          "labourCount": 0.0,
-          "labourCharge": 0.0,
-          "mistriCount": 0.0,
-          "mistriCharge": 0.0,
-          "totalCharge": 0.0,
-          "hisaabTotal": 950.0,
-          "paymentStatus": "PAID",
-          "remarks": "HISAAB DONE TILL TODAY (950)",
-          "updatedAtTime": 1737590400001
-        },
-        {
-          "id": "lab_TEJU_BHIYA_3",
-          "workerGroup": "TEJU BHIYA",
-          "date": "2025-01-17",
-          "labourCount": 0.0,
-          "labourCharge": 0.0,
-          "mistriCount": 2.0,
-          "mistriCharge": 0.0,
-          "totalCharge": 0.0,
-          "hisaabTotal": 0.0,
-          "paymentStatus": "PAID",
-          "remarks": "RACK KHOLE DONO TINO - NARENDRA/DEEPAK",
-          "updatedAtTime": 1737072000001
-        },
-        {
-          "id": "lab_TEJU_BHIYA_4",
-          "workerGroup": "TEJU BHIYA",
-          "date": "2025-02-23",
-          "labourCount": 0.0,
-          "labourCharge": 0.0,
-          "mistriCount": 0.0,
-          "mistriCharge": 0.0,
-          "totalCharge": 0.0,
-          "hisaabTotal": 800.0,
-          "paymentStatus": "PAID",
-          "remarks": "HISAAB CLEAR (800)",
-          "updatedAtTime": 1740268800000
-        },
-        {
-          "id": "lab_MANGLA_BAI_REZA_SERVICES_3",
-          "workerGroup": "MANGLA BAI REZA SERVICES",
-          "date": "2025-01-27",
-          "labourCount": 2.0,
-          "labourCharge": 250.0,
-          "mistriCount": 0.0,
-          "mistriCharge": 500.0,
-          "totalCharge": 0.0,
-          "hisaabTotal": 0.0,
-          "paymentStatus": "PAID",
-          "remarks": "MISC EXPENSES: 10",
-          "updatedAtTime": 1737936000000
-        },
-        {
-          "id": "lab_MANGLA_BAI_REZA_SERVICES_4",
-          "workerGroup": "MANGLA BAI REZA SERVICES",
-          "date": "2025-01-28",
-          "labourCount": 2.0,
-          "labourCharge": 250.0,
-          "mistriCount": 0.0,
-          "mistriCharge": 500.0,
-          "totalCharge": 0.0,
-          "hisaabTotal": 0.0,
-          "paymentStatus": "PAID",
-          "remarks": "MISC EXPENSES: 20",
-          "updatedAtTime": 1738022400001
-        },
-        {
-          "id": "lab_MANGLA_BAI_REZA_SERVICES_5",
-          "workerGroup": "MANGLA BAI REZA SERVICES",
-          "date": "2025-01-28",
-          "labourCount": 0.0,
-          "labourCharge": 0.0,
-          "mistriCount": 0.0,
-          "mistriCharge": 0.0,
-          "totalCharge": 0.0,
-          "hisaabTotal": 1000.0,
-          "paymentStatus": "PAID",
-          "remarks": "PAID CASH 1000 (MISC TTL PAID 30)",
-          "updatedAtTime": 1738022400002
-        },
-        {
-          "id": "lab_MANGLA_BAI_REZA_SERVICES_6",
-          "workerGroup": "MANGLA BAI REZA SERVICES",
-          "date": "2025-01-30",
-          "labourCount": 2.0,
-          "labourCharge": 250.0,
-          "mistriCount": 0.0,
-          "mistriCharge": 500.0,
-          "totalCharge": 0.0,
-          "hisaabTotal": 0.0,
-          "paymentStatus": "PAID",
-          "remarks": "MISC EXPENSES: 25",
-          "updatedAtTime": 1738195200000
-        },
-        {
-          "id": "lab_MANGLA_BAI_REZA_SERVICES_7",
-          "workerGroup": "MANGLA BAI REZA SERVICES",
-          "date": "2025-01-31",
-          "labourCount": 2.0,
-          "labourCharge": 250.0,
-          "mistriCount": 0.0,
-          "mistriCharge": 500.0,
-          "totalCharge": 0.0,
-          "hisaabTotal": 1100.0,
-          "paymentStatus": "PAID",
-          "remarks": "PAID 1100 (100 EXTRA) - MISC TTL PAID: 45",
-          "updatedAtTime": 1738281600000
-        },
-        {
-          "id": "lab_NANDU_BHIYA_3",
-          "workerGroup": "NANDU BHIYA",
-          "date": "2025-05-23",
-          "labourCount": 1.0,
-          "labourCharge": 750.0,
-          "mistriCount": 1.0,
-          "mistriCharge": 750.0,
-          "totalCharge": 1500.0,
-          "hisaabTotal": 0.0,
-          "paymentStatus": "PENDING",
-          "remarks": "NANDU+BAREWAR",
-          "updatedAtTime": 1747958400002
-        },
-        {
-          "id": "lab_NANDU_BHIYA_4",
-          "workerGroup": "NANDU BHIYA",
-          "date": "2025-05-23",
-          "labourCount": 0.0,
-          "labourCharge": 0.0,
-          "mistriCount": 0.0,
-          "mistriCharge": 0.0,
-          "totalCharge": 70.0,
-          "hisaabTotal": 1570.0,
-          "paymentStatus": "PAID",
-          "remarks": "EK CAPACITOR 70 (PAY KRNE ME 1470 AAYE HAI 700 CASH+770 ONLINE)",
-          "updatedAtTime": 1747958400003
-        },
-        {
-          "id": "lab_DESHKARGS_BHIYA_3",
-          "workerGroup": "DESHKARGS BHIYA",
-          "date": "2025-05-25",
-          "labourCount": 1.0,
-          "labourCharge": 0.0,
-          "mistriCount": 1.0,
-          "mistriCharge": 0.0,
-          "totalCharge": 400.0,
-          "hisaabTotal": 0.0,
-          "paymentStatus": "PENDING",
-          "remarks": "GHAR KA MOTOR KA THODA FODI REPAIR",
-          "updatedAtTime": 1748131200001
-        }
+        {"id":"lab_DESHKAR_BHIYA_3","workerGroup":"DESHKAR BHIYA","date":"2025-01-09","labourCount":1.0,"labourCharge":400.0,"mistriCount":0.0,"mistriCharge":0.0,"totalCharge":400.0,"hisaabTotal":0.0,"paymentStatus":"PENDING","remarks":"SAMAAN ALTI PALTI","updatedAtTime":1736380800000},
+        {"id":"lab_DESHKAR_BHIYA_4","workerGroup":"DESHKAR BHIYA","date":"2025-01-10","labourCount":2.0,"labourCharge":800.0,"mistriCount":1.0,"mistriCharge":500.0,"totalCharge":1300.0,"hisaabTotal":0.0,"paymentStatus":"PENDING","remarks":"TILES LAGAE","updatedAtTime":1736467200000},
+        {"id":"lab_DESHKAR_BHIYA_5","workerGroup":"DESHKAR BHIYA","date":"2025-01-11","labourCount":2.0,"labourCharge":800.0,"mistriCount":1.0,"mistriCharge":500.0,"totalCharge":1300.0,"hisaabTotal":0.0,"paymentStatus":"PENDING","remarks":"TILES LAGAE","updatedAtTime":1736553600000},
+        {"id":"lab_DESHKAR_BHIYA_6","workerGroup":"DESHKAR BHIYA","date":"2025-01-12","labourCount":0.0,"labourCharge":0.0,"mistriCount":0.0,"mistriCharge":0.0,"totalCharge":400.0,"hisaabTotal":0.0,"paymentStatus":"PENDING","remarks":"PAINTING SINGLE HATH DISTEMPER","updatedAtTime":1736640000000},
+        {"id":"lab_DESHKAR_BHIYA_7","workerGroup":"DESHKAR BHIYA","date":"2025-01-13","labourCount":0.0,"labourCharge":0.0,"mistriCount":0.0,"mistriCharge":0.0,"totalCharge":0.0,"hisaabTotal":0.0,"paymentStatus":"PAID","remarks":"NO WORK","updatedAtTime":1736726400000},
+        {"id":"lab_DESHKAR_BHIYA_8","workerGroup":"DESHKAR BHIYA","date":"2025-01-14","labourCount":2.0,"labourCharge":800.0,"mistriCount":0.0,"mistriCharge":0.0,"totalCharge":800.0,"hisaabTotal":0.0,"paymentStatus":"PENDING","remarks":"PAINTING+CHILLAR WORKS+SAMAAN ALTI PALTI - HISAAB DONE TILL TODAY","updatedAtTime":1736812800000},
+        {"id":"lab_DESHKAR_BHIYA_9","workerGroup":"DESHKAR BHIYA","date":"","labourCount":0.0,"labourCharge":0.0,"mistriCount":0.0,"mistriCharge":0.0,"totalCharge":0.0,"hisaabTotal":4200.0,"paymentStatus":"PAID","remarks":"HISAAB CLEAR (4200)","updatedAtTime":1736812800001},
+        {"id":"lab_DESHKAR_BHIYA_10","workerGroup":"DESHKAR BHIYA","date":"2025-01-15","labourCount":2.0,"labourCharge":800.0,"mistriCount":0.0,"mistriCharge":0.0,"totalCharge":800.0,"hisaabTotal":0.0,"paymentStatus":"PENDING","remarks":"2ND HISAAB CHALU YAHA SE","updatedAtTime":1736899200000},
+        {"id":"lab_DESHKAR_BHIYA_11","workerGroup":"DESHKAR BHIYA","date":"2025-01-16","labourCount":2.0,"labourCharge":800.0,"mistriCount":0.0,"mistriCharge":0.0,"totalCharge":800.0,"hisaabTotal":0.0,"paymentStatus":"PENDING","remarks":"","updatedAtTime":1736985600000},
+        {"id":"lab_DESHKAR_BHIYA_12","workerGroup":"DESHKAR BHIYA","date":"2025-01-17","labourCount":2.0,"labourCharge":1200.0,"mistriCount":0.0,"mistriCharge":0.0,"totalCharge":1200.0,"hisaabTotal":0.0,"paymentStatus":"PENDING","remarks":"DIWAAL FODE ","updatedAtTime":1737072000000},
+        {"id":"lab_DESHKAR_BHIYA_13","workerGroup":"DESHKAR BHIYA","date":"2025-01-18","labourCount":2.0,"labourCharge":1200.0,"mistriCount":0.0,"mistriCharge":0.0,"totalCharge":1200.0,"hisaabTotal":0.0,"paymentStatus":"PENDING","remarks":"DIWAAL FODE ","updatedAtTime":1737158400000},
+        {"id":"lab_DESHKAR_BHIYA_14","workerGroup":"DESHKAR BHIYA","date":"2025-01-19","labourCount":2.0,"labourCharge":800.0,"mistriCount":0.0,"mistriCharge":0.0,"totalCharge":800.0,"hisaabTotal":0.0,"paymentStatus":"PENDING","remarks":"DIWAAL FODE C1-G1KE BEECH KA CHENI HATHODA+CHILLAR CHILLAR - SONU+MORESHWAR","updatedAtTime":1737244800000},
+        {"id":"lab_DESHKAR_BHIYA_15","workerGroup":"DESHKAR BHIYA","date":"2025-01-20","labourCount":2.0,"labourCharge":800.0,"mistriCount":0.0,"mistriCharge":0.0,"totalCharge":800.0,"hisaabTotal":0.0,"paymentStatus":"PENDING","remarks":"DIWAAL FODD RHE HAI C1-C2 BAROBAR + CHILLAR CHILLAR - SONU+MORESHWAR","updatedAtTime":1737331200000},
+        {"id":"lab_DESHKAR_BHIYA_16","workerGroup":"DESHKAR BHIYA","date":"2025-01-21","labourCount":2.0,"labourCharge":800.0,"mistriCount":0.0,"mistriCharge":0.0,"totalCharge":800.0,"hisaabTotal":0.0,"paymentStatus":"PENDING","remarks":"DIWAAL FINISHING+1 ANIL MISTRI AAYA THA BUT THEN CANCEL - SONU+MORESHWAR","updatedAtTime":1737417600000},
+        {"id":"lab_DESHKAR_BHIYA_17","workerGroup":"DESHKAR BHIYA","date":"2025-01-22","labourCount":1.0,"labourCharge":400.0,"mistriCount":1.0,"mistriCharge":550.0,"totalCharge":1450.0,"hisaabTotal":0.0,"paymentStatus":"PENDING","remarks":"PALASTR C1G1 AND C1C2 - SONU+ANIL MISTRI","updatedAtTime":1737504000000},
+        {"id":"lab_DESHKAR_BHIYA_18","workerGroup":"DESHKAR BHIYA","date":"","labourCount":0.0,"labourCharge":0.0,"mistriCount":0.0,"mistriCharge":0.0,"totalCharge":0.0,"hisaabTotal":7850.0,"paymentStatus":"PAID","remarks":"HISAAB DONE TILL TODAY (7850)","updatedAtTime":1737504000001},
+        {"id":"lab_DESHKAR_BHIYA_20","workerGroup":"DESHKAR BHIYA","date":"2025-01-23","labourCount":1.0,"labourCharge":400.0,"mistriCount":1.0,"mistriCharge":550.0,"totalCharge":950.0,"hisaabTotal":0.0,"paymentStatus":"PENDING","remarks":"3RD HISAAB CHALU YAHA SE - SONU+ANIL","updatedAtTime":1737590400000},
+        {"id":"lab_DESHKAR_BHIYA_21","workerGroup":"DESHKAR BHIYA","date":"","labourCount":0.0,"labourCharge":0.0,"mistriCount":0.0,"mistriCharge":0.0,"totalCharge":0.0,"hisaabTotal":950.0,"paymentStatus":"PAID","remarks":"HISAAB DONE TILL TODAY (950)","updatedAtTime":1737590400001},
+        {"id":"lab_TEJU_BHIYA_3","workerGroup":"TEJU BHIYA","date":"2025-01-17","labourCount":0.0,"labourCharge":0.0,"mistriCount":2.0,"mistriCharge":0.0,"totalCharge":0.0,"hisaabTotal":0.0,"paymentStatus":"PAID","remarks":"RACK KHOLE DONO TINO - NARENDRA/DEEPAK","updatedAtTime":1737072000001},
+        {"id":"lab_TEJU_BHIYA_4","workerGroup":"TEJU BHIYA","date":"2025-02-23","labourCount":0.0,"labourCharge":0.0,"mistriCount":0.0,"mistriCharge":0.0,"totalCharge":0.0,"hisaabTotal":800.0,"paymentStatus":"PAID","remarks":"HISAAB CLEAR (800)","updatedAtTime":1740268800000},
+        {"id":"lab_MANGLA_BAI_REZA_SERVICES_3","workerGroup":"MANGLA BAI REZA SERVICES","date":"2025-01-27","labourCount":2.0,"labourCharge":250.0,"mistriCount":0.0,"mistriCharge":500.0,"totalCharge":0.0,"hisaabTotal":0.0,"paymentStatus":"PAID","remarks":"MISC EXPENSES: 10","updatedAtTime":1737936000000},
+        {"id":"lab_MANGLA_BAI_REZA_SERVICES_4","workerGroup":"MANGLA BAI REZA SERVICES","date":"2025-01-28","labourCount":2.0,"labourCharge":250.0,"mistriCount":0.0,"mistriCharge":500.0,"totalCharge":0.0,"hisaabTotal":0.0,"paymentStatus":"PAID","remarks":"MISC EXPENSES: 20","updatedAtTime":1738022400001},
+        {"id":"lab_MANGLA_BAI_REZA_SERVICES_5","workerGroup":"MANGLA BAI REZA SERVICES","date":"2025-01-28","labourCount":0.0,"labourCharge":0.0,"mistriCount":0.0,"mistriCharge":0.0,"totalCharge":0.0,"hisaabTotal":1000.0,"paymentStatus":"PAID","remarks":"PAID CASH 1000 (MISC TTL PAID 30)","updatedAtTime":1738022400002},
+        {"id":"lab_MANGLA_BAI_REZA_SERVICES_6","workerGroup":"MANGLA BAI REZA SERVICES","date":"2025-01-30","labourCount":2.0,"labourCharge":250.0,"mistriCount":0.0,"mistriCharge":500.0,"totalCharge":0.0,"hisaabTotal":0.0,"paymentStatus":"PAID","remarks":"MISC EXPENSES: 25","updatedAtTime":1738195200000},
+        {"id":"lab_MANGLA_BAI_REZA_SERVICES_7","workerGroup":"MANGLA BAI REZA SERVICES","date":"2025-01-31","labourCount":2.0,"labourCharge":250.0,"mistriCount":0.0,"mistriCharge":500.0,"totalCharge":0.0,"hisaabTotal":1100.0,"paymentStatus":"PAID","remarks":"PAID 1100 (100 EXTRA) - MISC TTL PAID: 45","updatedAtTime":1738281600000},
+        {"id":"lab_NANDU_BHIYA_3","workerGroup":"NANDU BHIYA","date":"2025-05-23","labourCount":1.0,"labourCharge":750.0,"mistriCount":1.0,"mistriCharge":750.0,"totalCharge":1500.0,"hisaabTotal":0.0,"paymentStatus":"PENDING","remarks":"NANDU+BAREWAR","updatedAtTime":1747958400002},
+        {"id":"lab_NANDU_BHIYA_4","workerGroup":"NANDU BHIYA","date":"2025-05-23","labourCount":0.0,"labourCharge":0.0,"mistriCount":0.0,"mistriCharge":0.0,"totalCharge":70.0,"hisaabTotal":1570.0,"paymentStatus":"PAID","remarks":"EK CAPACITOR 70 (PAY KRNE ME 1470 AAYE HAI 700 CASH+770 ONLINE)","updatedAtTime":1747958400003},
+        {"id":"lab_DESHKARGS_BHIYA_3","workerGroup":"DESHKARGS BHIYA","date":"2025-05-25","labourCount":1.0,"labourCharge":0.0,"mistriCount":1.0,"mistriCharge":0.0,"totalCharge":400.0,"hisaabTotal":0.0,"paymentStatus":"PENDING","remarks":"GHAR KA MOTOR KA THODA FODI REPAIR","updatedAtTime":1748131200001}
       ]
     };
 
@@ -1340,95 +867,29 @@
       activeBookId: "book_gs2",
       deletedIds: [],
       books: [
-        {
-          id: "book_gs2",
-          name: "GURU SHRADDHA 2.0",
-          createdAt: "2026-10-02",
-          updatedAtTime: 1736553600000
-        },
-        {
-          id: "book_regular",
-          name: "REGULAR BOOK",
-          createdAt: "2026-10-02",
-          updatedAtTime: 1736553600000
-        }
+        { id: "book_gs2", name: "GURU SHRADDHA 2.0", createdAt: "2026-10-02", updatedAtTime: 1736553600000 },
+        { id: "book_regular", name: "REGULAR BOOK", createdAt: "2026-10-02", updatedAtTime: 1736553600000 }
       ],
       bookData: {
         "book_gs2": initialSeedData,
-        "book_regular": {
-          repairing: [],
-          labour: [],
-          samaan: []
-        }
+        "book_regular": { repairing: [], labour: [], samaan: [] }
       },
       expenseCategories: [
-        "Hardware & Plywood",
-        "Electric & Motor",
-        "Plumbing & Pipes",
-        "Tiles & Masonry",
-        "Vehicle & Repair",
-        "Food & Tiffin",
-        "Govt & DMC Fees",
-        "Advance Payment",
-        "General Expense",
-        "Rental Income",
-        "Other Income"
+        "Hardware & Plywood", "Electric & Motor", "Plumbing & Pipes",
+        "Tiles & Masonry", "Vehicle & Repair", "Food & Tiffin",
+        "Govt & DMC Fees", "Advance Payment", "General Expense",
+        "Rental Income", "Other Income"
       ],
-      workers: [
-        "DESHKAR BHIYA",
-        "TEJU BHIYA",
-        "MANGLA BAI REZA SERVICES",
-        "NANDU BHIYA",
-        "DESHKARGS BHIYA"
-      ],
-      parties: [
-        "SR TRADERS",
-        "HARIOM PIPES",
-        "MANOJ PLYWOOD",
-        "SHREE ANAND ELEC",
-        "HEMANT UNCLE SS PLYWOOD",
-        "RAMANI MOTORS",
-        "BAGDE"
-      ],
+      workers: ["DESHKAR BHIYA", "TEJU BHIYA", "MANGLA BAI REZA SERVICES", "NANDU BHIYA", "DESHKARGS BHIYA"],
+      parties: ["SR TRADERS", "HARIOM PIPES", "MANOJ PLYWOOD", "SHREE ANAND ELEC", "HEMANT UNCLE SS PLYWOOD", "RAMANI MOTORS", "BAGDE"],
       members: [
-        {
-          id: "m_shubham",
-          name: "Agrawal Shubham",
-          pin: "1234",
-          role: "Head",
-          updatedAtTime: 1736553600000
-        },
-        {
-          id: "m_sister",
-          name: "Sister",
-          pin: "1234",
-          role: "Member",
-          updatedAtTime: 1736553600000
-        },
-        {
-          id: "m_father",
-          name: "Papa",
-          pin: "1234",
-          role: "Member",
-          updatedAtTime: 1736553600000
-        },
-        {
-          id: "m_mother",
-          name: "Mummy",
-          pin: "1234",
-          role: "Member",
-          updatedAtTime: 1736553600000
-        }
+        { id: "m_shubham", name: "Agrawal Shubham", pin: "1234", role: "Head", updatedAtTime: 1736553600000 },
+        { id: "m_sister", name: "Sister", pin: "1234", role: "Member", updatedAtTime: 1736553600000 },
+        { id: "m_father", name: "Papa", pin: "1234", role: "Member", updatedAtTime: 1736553600000 },
+        { id: "m_mother", name: "Mummy", pin: "1234", role: "Member", updatedAtTime: 1736553600000 }
       ],
       activityLogs: [
-        {
-          id: "log_0",
-          action: "System Init",
-          performedBy: "System",
-          timestamp: "02/10/2026, 05:30 PM",
-          timestampTime: 1736553600000,
-          details: "Loaded Guru Shraddha system."
-        }
+        { id: "log_0", action: "System Init", performedBy: "System", timestamp: "02/10/2026, 05:30 PM", timestampTime: 1736553600000, details: "Loaded Guru Shraddha system." }
       ]
     };
 
@@ -1442,29 +903,74 @@
     let pendingSyncAfterCurrent = false;
     const cryptoKeyCache = new Map();
 
+    // --- CALCULATOR MEMORY (M+, M-, MR, MC) PERSISTED IN LOCALSTORAGE ---
+    let calcMemory = parseFloat(localStorage.getItem('gs_calc_memory')) || 0;
+
+    function updateCalcMemoryBadges() {
+      const ids = ['repAmount', 'labTotalCharge', 'labHisaabTotal', 'samAmount', 'samPaid'];
+      const label = calcMemory !== 0 ? `M:₹${Math.round(calcMemory * 100) / 100}` : '';
+      ids.forEach(id => {
+        const el = document.getElementById('memBadge_' + id);
+        if (el) el.textContent = label;
+      });
+    }
+
+    function saveCalcMemory() {
+      calcMemory = Math.round(calcMemory * 100) / 100;
+      localStorage.setItem('gs_calc_memory', String(calcMemory));
+      updateCalcMemoryBadges();
+    }
+
+    function calcMemoryAdd(inputId, previewId) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const val = evaluateMathExpression(input.value);
+      const num = val !== null ? val : parseFloat(input.value);
+      if (isNaN(num)) return;
+      calcMemory += num;
+      saveCalcMemory();
+      const p = document.getElementById(previewId);
+      if (p) p.textContent = `M+ (₹${calcMemory})`;
+    }
+
+    function calcMemorySub(inputId, previewId) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const val = evaluateMathExpression(input.value);
+      const num = val !== null ? val : parseFloat(input.value);
+      if (isNaN(num)) return;
+      calcMemory -= num;
+      saveCalcMemory();
+      const p = document.getElementById(previewId);
+      if (p) p.textContent = `M- (₹${calcMemory})`;
+    }
+
+    function calcMemoryRecall(inputId, previewId) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      input.value = calcMemory;
+      input.focus();
+      const p = document.getElementById(previewId);
+      if (p) p.textContent = `MR: ₹${calcMemory}`;
+    }
+
+    function calcMemoryClear() {
+      calcMemory = 0;
+      saveCalcMemory();
+    }
+
     // --- ESSENTIAL CORE HELPERS (TOP-LEVEL) ---
     function getActiveDataset() {
       const bid = systemData.activeBookId || "book_gs2";
       if (!systemData.bookData[bid]) {
-        systemData.bookData[bid] = {
-          repairing: [],
-          labour: [],
-          samaan: []
-        };
+        systemData.bookData[bid] = { repairing: [], labour: [], samaan: [] };
       }
       return systemData.bookData[bid];
     }
 
     function getActiveBookObj() {
       if (!systemData.books || systemData.books.length === 0) {
-        systemData.books = [
-          {
-            id: "book_gs2",
-            name: "GURU SHRADDHA 2.0",
-            createdAt: "2026-10-02",
-            updatedAtTime: Date.now()
-          }
-        ];
+        systemData.books = [{ id: "book_gs2", name: "GURU SHRADDHA 2.0", createdAt: "2026-10-02", updatedAtTime: Date.now() }];
       }
       return systemData.books.find(b => b.id === systemData.activeBookId) || systemData.books[0];
     }
@@ -1481,9 +987,7 @@
         details: details
       };
       systemData.activityLogs.unshift(logEntry);
-      if (systemData.activityLogs.length > 200) {
-        systemData.activityLogs.pop();
-      }
+      if (systemData.activityLogs.length > 200) systemData.activityLogs.pop();
     }
 
     function renderAllViews() {
@@ -1494,7 +998,7 @@
       renderLogs();
     }
 
-    // --- CATEGORY MANAGER MODAL (BLOCKS DELETE IF ENTRIES EXIST + TOMBSTONE ON DELETE) ---
+    // --- CATEGORY MANAGER MODAL ---
     function openCategoryManagerModal() {
       renderCategoryManagerList();
       document.getElementById('categoryManagerModal').classList.remove('hidden');
@@ -1509,9 +1013,7 @@
         let hasEntries = false;
         Object.keys(systemData.bookData).forEach(bid => {
           const bEntries = systemData.bookData[bid].repairing || [];
-          if (bEntries.some(r => r.category === cat)) {
-            hasEntries = true;
-          }
+          if (bEntries.some(r => r.category === cat)) hasEntries = true;
         });
 
         const div = document.createElement('div');
@@ -1535,22 +1037,13 @@
       const newName = prompt("Category ka naya naam:", oldName);
       if (!newName || !newName.trim()) return;
       const clean = newName.trim();
-      
       systemData.expenseCategories[index] = clean;
-
-      if (systemData.deletedIds) {
-        systemData.deletedIds = systemData.deletedIds.filter(id => id !== "cat_" + clean);
-      }
-
+      if (systemData.deletedIds) systemData.deletedIds = systemData.deletedIds.filter(id => id !== "cat_" + clean);
       Object.keys(systemData.bookData).forEach(bid => {
         (systemData.bookData[bid].repairing || []).forEach(r => {
-          if (r.category === oldName) {
-            r.category = clean;
-            r.updatedAtTime = Date.now();
-          }
+          if (r.category === oldName) { r.category = clean; r.updatedAtTime = Date.now(); }
         });
       });
-
       logAction("Edit Category", `Renamed category from ${oldName} to ${clean}`);
       saveLocal();
       renderExpenseCategoryDropdowns();
@@ -1560,22 +1053,12 @@
     }
 
     function deleteCategoryName(index, hasEntries) {
-      if (hasEntries) {
-        alert("⚠️ Yeh category delete nahi ho sakti kyunki isme entries (kharcha/income) maujood hain!");
-        return;
-      }
-      if (systemData.expenseCategories.length <= 1) {
-        alert("Kam se kam ek category honi zaroori hai!");
-        return;
-      }
+      if (hasEntries) { alert("⚠️ Yeh category delete nahi ho sakti kyunki isme entries (kharcha/income) maujood hain!"); return; }
+      if (systemData.expenseCategories.length <= 1) { alert("Kam se kam ek category honi zaroori hai!"); return; }
       const catName = systemData.expenseCategories[index];
       if (!confirm(`Kya aap category "${catName}" ko delete karna chahte hain?`)) return;
-
-      if (!systemData.deletedIds) {
-        systemData.deletedIds = [];
-      }
+      if (!systemData.deletedIds) systemData.deletedIds = [];
       systemData.deletedIds.push("cat_" + catName);
-
       systemData.expenseCategories.splice(index, 1);
       logAction("Delete Category", `Deleted empty category: ${catName}`);
       saveLocal();
@@ -1586,22 +1069,17 @@
 
     // --- INLINE MATH CALCULATOR EVALUATOR ---
     function evaluateMathExpression(str) {
-      if (!str || !str.trim()) return null;
-      let clean = str.trim();
-      
+      if (str === null || str === undefined) return null;
+      let clean = String(str).trim();
+      if (!clean) return null;
       clean = clean.replace(/(\d+(\.\d+)?)\s*([+\-])\s*(\d+(\.\d+)?)\s*%/g, function(match, base, d1, op, pct) {
         return `${base} ${op} (${base} * ${pct} / 100)`;
       });
       clean = clean.replace(/(\d+(\.\d+)?)\s*%/g, '($1/100)');
-      
-      if (!/^[\d\.\s+\-*\/()]+$/.test(clean)) {
-        return null;
-      }
+      if (!/^[\d\.\s+\-*\/()]+$/.test(clean)) return null;
       try {
         const result = Function(`'use strict'; return (${clean})`)();
-        if (typeof result === 'number' && !isNaN(result) && isFinite(result)) {
-          return Math.round(result * 100) / 100;
-        }
+        if (typeof result === 'number' && !isNaN(result) && isFinite(result)) return Math.round(result * 100) / 100;
       } catch (e) {}
       return null;
     }
@@ -1611,22 +1089,20 @@
       if (!p) return;
       if (/[+\-*\/%]/.test(val)) {
         const solved = evaluateMathExpression(val);
-        if (solved !== null) {
-          p.textContent = `= ₹${solved}`;
-        } else {
-          p.textContent = '';
-        }
+        p.textContent = solved !== null ? `= ₹${solved}` : '';
       } else {
         p.textContent = '';
       }
     }
 
-    function appendCalcChar(char) {
-      const input = document.getElementById('repAmount');
+    function appendCalcChar(char) { appendCalcCharTo('repAmount', 'repCalcPreview', char); }
+
+    function appendCalcCharTo(inputId, previewId, char) {
+      const input = document.getElementById(inputId);
       if (!input) return;
       input.value += char;
       input.focus();
-      handleInlineCalcInput(input.value, 'repCalcPreview');
+      handleInlineCalcInput(input.value, previewId);
     }
 
     function solveInlineCalc(inputId, previewId) {
@@ -1636,21 +1112,15 @@
       if (solved !== null) {
         input.value = solved;
         const p = document.getElementById(previewId);
-        if (p) {
-          p.textContent = '✓ Solved';
-        }
+        if (p) p.textContent = '✓ Solved';
       }
     }
 
     function clearInlineCalc(inputId, previewId) {
       const input = document.getElementById(inputId);
-      if (input) {
-        input.value = '';
-      }
+      if (input) input.value = '';
       const p = document.getElementById(previewId);
-      if (p) {
-        p.textContent = '';
-      }
+      if (p) p.textContent = '';
     }
 
     // --- DATE FILTER HELPER ---
@@ -1658,17 +1128,11 @@
       const select = document.getElementById(`${tab}DateFilter`);
       const wrap = document.getElementById(`${tab}CustomDateWrap`);
       if (select && wrap) {
-        if (select.value === 'CUSTOM') {
-          wrap.classList.remove('hidden');
-        } else {
-          wrap.classList.add('hidden');
-        }
+        if (select.value === 'CUSTOM') wrap.classList.remove('hidden');
+        else wrap.classList.add('hidden');
       }
       if (tab === 'expense') renderRepairingTable();
-      if (tab === 'labour') {
-        renderLabourLedgerTable();
-        renderLabourAttendanceTable();
-      }
+      if (tab === 'labour') { renderLabourLedgerTable(); renderLabourAttendanceTable(); }
       if (tab === 'samaan') renderSamaanTable();
       if (tab === 'logs') renderLogs();
     }
@@ -1676,43 +1140,24 @@
     function checkDateInRange(itemDateStr, filterType, startInputId, endInputId, isTimestamp = false) {
       if (filterType === 'ALL') return true;
       if (!itemDateStr) return false;
-
       let itemTime = 0;
       if (isTimestamp) {
         itemTime = typeof itemDateStr === 'number' ? itemDateStr : new Date(itemDateStr).getTime();
       } else {
         const parts = itemDateStr.split('-');
-        if (parts.length === 3) {
-          itemTime = new Date(parts[0], parts[1] - 1, parts[2]).getTime();
-        } else {
-          itemTime = new Date(itemDateStr).getTime();
-        }
+        itemTime = parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]).getTime() : new Date(itemDateStr).getTime();
       }
       if (!itemTime || isNaN(itemTime)) return true;
-
       const now = Date.now();
       const ONE_DAY = 86400000;
-
-      if (filterType === '7D') {
-        return (now - itemTime) <= (7 * ONE_DAY);
-      }
-      if (filterType === '30D') {
-        return (now - itemTime) <= (30 * ONE_DAY);
-      }
-      if (filterType === '3M') {
-        return (now - itemTime) <= (90 * ONE_DAY);
-      }
+      if (filterType === '7D') return (now - itemTime) <= (7 * ONE_DAY);
+      if (filterType === '30D') return (now - itemTime) <= (30 * ONE_DAY);
+      if (filterType === '3M') return (now - itemTime) <= (90 * ONE_DAY);
       if (filterType === 'CUSTOM') {
         const startVal = document.getElementById(startInputId)?.value;
         const endVal = document.getElementById(endInputId)?.value;
-        if (startVal) {
-          const sTime = new Date(startVal).setHours(0, 0, 0, 0);
-          if (itemTime < sTime) return false;
-        }
-        if (endVal) {
-          const eTime = new Date(endVal).setHours(23, 59, 59, 999);
-          if (itemTime > eTime) return false;
-        }
+        if (startVal && itemTime < new Date(startVal).setHours(0, 0, 0, 0)) return false;
+        if (endVal && itemTime > new Date(endVal).setHours(23, 59, 59, 999)) return false;
         return true;
       }
       return true;
@@ -1727,44 +1172,28 @@
       const tbody = document.getElementById('repairingTableBody');
       if (!tbody) return;
       tbody.innerHTML = '';
-      
-      let totalIncome = 0;
-      let totalExpense = 0;
+      let totalIncome = 0, totalExpense = 0;
 
       const sortedRecords = [...(data.repairing || [])].sort((a,b) => {
         const timeDiff = (b.updatedAtTime || 0) - (a.updatedAtTime || 0);
-        if (timeDiff !== 0) return timeDiff;
-        return (b.date || '').localeCompare(a.date || '');
+        return timeDiff !== 0 ? timeDiff : (b.date || '').localeCompare(a.date || '');
       });
 
       sortedRecords.forEach(r => {
         const matchesCategory = (catFilter === 'ALL' || r.category === catFilter);
         const matchesDate = checkDateInRange(r.date, dateFilter, 'expenseStartDate', 'expenseEndDate');
-        
         let matchesSearch = true;
         if (searchKeyword) {
-          const searchableText = `${r.reason || ''} ${r.ref || ''} ${r.category || ''} ${r.updatedBy || ''} ${r.amount || ''}`.toLowerCase();
-          matchesSearch = searchableText.includes(searchKeyword);
+          matchesSearch = `${r.reason || ''} ${r.ref || ''} ${r.category || ''} ${r.updatedBy || ''} ${r.amount || ''}`.toLowerCase().includes(searchKeyword);
         }
-
         if (matchesCategory && matchesDate && matchesSearch) {
           const amt = Number(r.amount) || 0;
           const type = r.type || "EXPENSE";
           const cat = r.category || "General Expense";
-
-          if (type === "INCOME") {
-            totalIncome += amt;
-          } else {
-            totalExpense += amt;
-          }
-
-          const typeBadge = type === "INCOME" 
-            ? `<span class="badge badge-paid">INCOME</span>` 
-            : `<span class="badge badge-pending">EXPENSE</span>`;
-
+          if (type === "INCOME") totalIncome += amt; else totalExpense += amt;
+          const typeBadge = type === "INCOME" ? `<span class="badge badge-paid">INCOME</span>` : `<span class="badge badge-pending">EXPENSE</span>`;
           const amtColor = type === "INCOME" ? "var(--success)" : "var(--danger)";
           const amtSign = type === "INCOME" ? "+₹" : "-₹";
-
           const tr = document.createElement('tr');
           tr.innerHTML = `
             <td>${r.date || '-'}</td>
@@ -1786,7 +1215,6 @@
       const netSurplus = totalIncome - totalExpense;
       document.getElementById('repTotalIncome').textContent = '₹' + totalIncome.toLocaleString('en-IN');
       document.getElementById('repTotalCost').textContent = '₹' + totalExpense.toLocaleString('en-IN');
-      
       const netElem = document.getElementById('repNetBalance');
       netElem.textContent = (netSurplus >= 0 ? '+₹' : '-₹') + Math.abs(netSurplus).toLocaleString('en-IN');
       netElem.style.color = netSurplus >= 0 ? "var(--success)" : "var(--danger)";
@@ -1814,27 +1242,12 @@
     function editRepair(id) {
       const data = getActiveDataset();
       const r = (data.repairing || []).find(x => x.id === id);
-      if (!r) {
-        alert("Entry record nahi mila!");
-        return;
-      }
-
+      if (!r) { alert("Entry record nahi mila!"); return; }
       const catSelect = document.getElementById('repCategory');
       const catVal = r.category || "General Expense";
-      let hasOption = false;
-      for (let i = 0; i < catSelect.options.length; i++) {
-        if (catSelect.options[i].value === catVal) {
-          hasOption = true;
-          break;
-        }
+      if (![...catSelect.options].some(o => o.value === catVal)) {
+        const opt = document.createElement('option'); opt.value = catVal; opt.textContent = catVal; catSelect.appendChild(opt);
       }
-      if (!hasOption) {
-        const opt = document.createElement('option');
-        opt.value = catVal;
-        opt.textContent = catVal;
-        catSelect.appendChild(opt);
-      }
-
       document.getElementById('repEditId').value = r.id;
       document.getElementById('repFormHeaderTitle').textContent = "✏️ Edit Record (" + (r.reason || 'Expense') + ")";
       document.getElementById('repSubmitBtn').textContent = "Update Entry";
@@ -1845,7 +1258,6 @@
       document.getElementById('repCalcPreview').textContent = '';
       document.getElementById('repRef').value = r.ref || 'CASH';
       document.getElementById('repReason').value = r.reason || '';
-
       const container = document.getElementById('repFormContainer');
       container.classList.remove('hidden');
       container.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1858,45 +1270,27 @@
       const editId = document.getElementById('repEditId').value;
       const type = document.getElementById('repType').value;
       const cat = document.getElementById('repCategory').value;
-      
       const rawAmtVal = document.getElementById('repAmount').value;
       const solvedAmt = evaluateMathExpression(rawAmtVal);
       const amt = solvedAmt !== null ? solvedAmt : parseFloat(rawAmtVal);
-
-      if (isNaN(amt) || amt <= 0) {
-        alert("Kripya valid positive Amount enter karein!");
-        return;
-      }
+      if (isNaN(amt) || amt <= 0) { alert("Kripya valid positive Amount enter karein!"); return; }
 
       const record = {
-        id: editId || 'rep_' + Date.now(),
-        type: type,
-        category: cat,
-        date: document.getElementById('repDate').value,
-        amount: amt,
+        id: editId || 'rep_' + Date.now(), type, category: cat,
+        date: document.getElementById('repDate').value, amount: amt,
         ref: document.getElementById('repRef').value.trim(),
         reason: document.getElementById('repReason').value.trim(),
-        updatedBy: currentMember.name,
-        updatedAtTime: Date.now()
+        updatedBy: currentMember.name, updatedAtTime: Date.now()
       };
-
       if (editId) {
         const idx = data.repairing.findIndex(x => x.id === editId);
-        if (idx !== -1) {
-          data.repairing[idx] = record;
-        }
+        if (idx !== -1) data.repairing[idx] = record;
         logAction("Edit Entry", `Edited ${type} [${cat}]: ₹${record.amount} (${record.reason})`);
       } else {
         data.repairing.unshift(record);
         logAction("Add Entry", `Added ${type} [${cat}]: ₹${record.amount} (${record.reason})`);
       }
-
-      saveLocal();
-      renderRepairingTable();
-      renderLogs();
-      closeExpenseForm();
-      e.target.reset();
-      syncCloud();
+      saveLocal(); renderRepairingTable(); renderLogs(); closeExpenseForm(); e.target.reset(); syncCloud();
     }
 
     function deleteRepair(id) {
@@ -1904,20 +1298,11 @@
       if (!confirm("Entry delete karni hai?")) return;
       const data = getActiveDataset();
       const item = data.repairing.find(x => x.id === id);
-      
-      if (!systemData.deletedIds) {
-        systemData.deletedIds = [];
-      }
-      if (!systemData.deletedIds.includes(id)) {
-        systemData.deletedIds.push(id);
-      }
-
+      if (!systemData.deletedIds) systemData.deletedIds = [];
+      if (!systemData.deletedIds.includes(id)) systemData.deletedIds.push(id);
       data.repairing = data.repairing.filter(x => x.id !== id);
       logAction("Delete Entry", `Deleted ₹${item ? item.amount : ''} (${item ? item.reason : ''})`);
-      saveLocal();
-      renderRepairingTable();
-      renderLogs();
-      syncCloud();
+      saveLocal(); renderRepairingTable(); renderLogs(); syncCloud();
     }
 
     // --- LABOUR RUNNING LEDGER & ATTENDANCE ---
@@ -1929,40 +1314,23 @@
       const tbody = document.getElementById('labourLedgerTableBody');
       if (!tbody) return;
       tbody.innerHTML = '';
-      
-      let totalEarned = 0;
-      let totalPaid = 0;
-      let runningBalance = 0;
+      let totalEarned = 0, totalPaid = 0, runningBalance = 0;
 
-      const records = (data.labour || [])
-        .filter(l => {
-          const matchesGroup = (filter === 'ALL' || l.workerGroup === filter);
-          const matchesDate = checkDateInRange(l.date, dateFilter, 'labourStartDate', 'labourEndDate');
-          let matchesSearch = true;
-          if (searchKeyword) {
-            const searchableText = `${l.workerGroup || ''} ${l.remarks || ''} ${l.paymentStatus || ''}`.toLowerCase();
-            matchesSearch = searchableText.includes(searchKeyword);
-          }
-          return matchesGroup && matchesDate && matchesSearch;
-        })
-        .sort((a,b) => {
-          const timeDiff = (b.updatedAtTime || 0) - (a.updatedAtTime || 0);
-          if (timeDiff !== 0) return timeDiff;
-          return (b.date || '').localeCompare(a.date || '');
-        });
+      const records = (data.labour || []).filter(l => {
+        const matchesGroup = (filter === 'ALL' || l.workerGroup === filter);
+        const matchesDate = checkDateInRange(l.date, dateFilter, 'labourStartDate', 'labourEndDate');
+        const matchesSearch = !searchKeyword || `${l.workerGroup || ''} ${l.remarks || ''} ${l.paymentStatus || ''}`.toLowerCase().includes(searchKeyword);
+        return matchesGroup && matchesDate && matchesSearch;
+      }).sort((a,b) => {
+        const timeDiff = (b.updatedAtTime || 0) - (a.updatedAtTime || 0);
+        return timeDiff !== 0 ? timeDiff : (b.date || '').localeCompare(a.date || '');
+      });
 
       records.forEach(l => {
         const earned = Number(l.totalCharge) || 0;
         const paid = Number(l.hisaabTotal) || (l.paymentStatus === 'PAID' ? earned : 0);
-        
-        totalEarned += earned;
-        totalPaid += paid;
-        runningBalance += (earned - paid);
-
-        const statusBadge = runningBalance <= 0 
-          ? `<span class="badge badge-paid">CLEARED (0)</span>`
-          : `<span class="badge badge-pending">₹${runningBalance} PENDING</span>`;
-
+        totalEarned += earned; totalPaid += paid; runningBalance += (earned - paid);
+        const statusBadge = runningBalance <= 0 ? `<span class="badge badge-paid">CLEARED (0)</span>` : `<span class="badge badge-pending">₹${runningBalance} PENDING</span>`;
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td>${l.date || '-'}</td>
@@ -1979,7 +1347,6 @@
         `;
         tbody.appendChild(tr);
       });
-
       document.getElementById('labTotalAmount').textContent = '₹' + totalEarned.toLocaleString('en-IN');
       document.getElementById('labPaidAmount').textContent = '₹' + totalPaid.toLocaleString('en-IN');
       document.getElementById('labPendingAmount').textContent = '₹' + Math.max(0, runningBalance).toLocaleString('en-IN');
@@ -1992,22 +1359,15 @@
       const tbody = document.getElementById('labourAttendanceTableBody');
       if (!tbody) return;
       tbody.innerHTML = '';
-      
-      const records = [...(data.labour || [])]
-        .filter(l => {
-          const matchesDate = checkDateInRange(l.date, dateFilter, 'labourStartDate', 'labourEndDate');
-          let matchesSearch = true;
-          if (searchKeyword) {
-            const searchableText = `${l.workerGroup || ''} ${l.remarks || ''}`.toLowerCase();
-            matchesSearch = searchableText.includes(searchKeyword);
-          }
-          return matchesDate && matchesSearch;
-        })
-        .sort((a,b) => {
-          const timeDiff = (b.updatedAtTime || 0) - (a.updatedAtTime || 0);
-          if (timeDiff !== 0) return timeDiff;
-          return (b.date || '').localeCompare(a.date || '');
-        });
+
+      const records = [...(data.labour || [])].filter(l => {
+        const matchesDate = checkDateInRange(l.date, dateFilter, 'labourStartDate', 'labourEndDate');
+        const matchesSearch = !searchKeyword || `${l.workerGroup || ''} ${l.remarks || ''}`.toLowerCase().includes(searchKeyword);
+        return matchesDate && matchesSearch;
+      }).sort((a,b) => {
+        const timeDiff = (b.updatedAtTime || 0) - (a.updatedAtTime || 0);
+        return timeDiff !== 0 ? timeDiff : (b.date || '').localeCompare(a.date || '');
+      });
 
       records.forEach(l => {
         const tr = document.createElement('tr');
@@ -2041,6 +1401,8 @@
         document.getElementById('labMistriCharge').value = '';
         document.getElementById('labTotalCharge').value = '';
         document.getElementById('labHisaabTotal').value = '';
+        document.getElementById('labTotalCalcPreview').textContent = '';
+        document.getElementById('labHisaabCalcPreview').textContent = '';
         document.getElementById('labRemarks').value = '';
         document.getElementById('labPaymentStatus').value = 'PAID';
       }
@@ -2057,20 +1419,14 @@
       const lRate = parseFloat(document.getElementById('labCharge').value) || 0;
       const mCount = parseFloat(document.getElementById('labMistriCount').value) || 0;
       const mRate = parseFloat(document.getElementById('labMistriCharge').value) || 0;
-
       const total = (lCount * lRate) + (mCount * mRate);
-      if (total > 0 || lCount > 0 || mCount > 0) {
-        document.getElementById('labTotalCharge').value = total;
-      }
+      if (total > 0 || lCount > 0 || mCount > 0) document.getElementById('labTotalCharge').value = total;
     }
 
     function editLabour(id) {
       const data = getActiveDataset();
       const l = (data.labour || []).find(x => x.id === id);
-      if (!l) {
-        alert("Labour record nahi mila!");
-        return;
-      }
+      if (!l) { alert("Labour record nahi mila!"); return; }
       document.getElementById('labEditId').value = l.id;
       document.getElementById('labFormTitle').textContent = "✏️ Edit Haziri (" + l.workerGroup + ")";
       document.getElementById('labSubmitBtn').textContent = "Update Record";
@@ -2082,6 +1438,8 @@
       document.getElementById('labMistriCharge').value = l.mistriCharge || '';
       document.getElementById('labTotalCharge').value = l.totalCharge || '';
       document.getElementById('labHisaabTotal').value = l.hisaabTotal || '';
+      document.getElementById('labTotalCalcPreview').textContent = '';
+      document.getElementById('labHisaabCalcPreview').textContent = '';
       document.getElementById('labPaymentStatus').value = l.paymentStatus || 'PAID';
       document.getElementById('labRemarks').value = l.remarks || '';
       openLabourForm(true);
@@ -2092,8 +1450,12 @@
       if (!requireActiveMember()) return;
       const data = getActiveDataset();
       const editId = document.getElementById('labEditId').value;
-      const earned = parseFloat(document.getElementById('labTotalCharge').value) || 0;
-      const hisaab = parseFloat(document.getElementById('labHisaabTotal').value) || 0;
+      const rawEarned = document.getElementById('labTotalCharge').value;
+      const solvedEarned = evaluateMathExpression(rawEarned);
+      const earned = solvedEarned !== null ? solvedEarned : (parseFloat(rawEarned) || 0);
+      const rawHisaab = document.getElementById('labHisaabTotal').value;
+      const solvedHisaab = evaluateMathExpression(rawHisaab);
+      const hisaab = solvedHisaab !== null ? solvedHisaab : (parseFloat(rawHisaab) || 0);
       const status = document.getElementById('labPaymentStatus').value;
 
       const record = {
@@ -2104,32 +1466,19 @@
         labourCharge: parseFloat(document.getElementById('labCharge').value) || 0,
         mistriCount: parseFloat(document.getElementById('labMistriCount').value) || 0,
         mistriCharge: parseFloat(document.getElementById('labMistriCharge').value) || 0,
-        totalCharge: earned,
-        hisaabTotal: hisaab,
-        paymentStatus: status,
+        totalCharge: earned, hisaabTotal: hisaab, paymentStatus: status,
         remarks: document.getElementById('labRemarks').value.trim(),
-        updatedBy: currentMember.name,
-        updatedAtTime: Date.now()
+        updatedBy: currentMember.name, updatedAtTime: Date.now()
       };
-
       if (editId) {
         const idx = data.labour.findIndex(x => x.id === editId);
-        if (idx !== -1) {
-          data.labour[idx] = record;
-        }
+        if (idx !== -1) data.labour[idx] = record;
         logAction("Edit Labour", `Updated: ${record.workerGroup} (Earned: ₹${earned}, Paid: ₹${hisaab})`);
       } else {
         data.labour.unshift(record);
         logAction("Add Labour", `Added: ${record.workerGroup} (Earned: ₹${earned}, Paid: ₹${hisaab})`);
       }
-
-      saveLocal();
-      renderLabourLedgerTable();
-      renderLabourAttendanceTable();
-      renderLogs();
-      closeLabourForm();
-      e.target.reset();
-      syncCloud();
+      saveLocal(); renderLabourLedgerTable(); renderLabourAttendanceTable(); renderLogs(); closeLabourForm(); e.target.reset(); syncCloud();
     }
 
     function deleteLabour(id) {
@@ -2137,21 +1486,11 @@
       if (!confirm("Entry delete karni hai?")) return;
       const data = getActiveDataset();
       const item = data.labour.find(x => x.id === id);
-
-      if (!systemData.deletedIds) {
-        systemData.deletedIds = [];
-      }
-      if (!systemData.deletedIds.includes(id)) {
-        systemData.deletedIds.push(id);
-      }
-
+      if (!systemData.deletedIds) systemData.deletedIds = [];
+      if (!systemData.deletedIds.includes(id)) systemData.deletedIds.push(id);
       data.labour = data.labour.filter(x => x.id !== id);
       logAction("Delete Labour", `Deleted entry for ${item ? item.workerGroup : ''}`);
-      saveLocal();
-      renderLabourLedgerTable();
-      renderLabourAttendanceTable();
-      renderLogs();
-      syncCloud();
+      saveLocal(); renderLabourLedgerTable(); renderLabourAttendanceTable(); renderLogs(); syncCloud();
     }
 
     function switchLabourSubView(view) {
@@ -2159,18 +1498,13 @@
       const btnAttendance = document.getElementById('subBtnAttendance');
       const vLedger = document.getElementById('labourLedgerView');
       const vAttendance = document.getElementById('labourAttendanceView');
-
       if (view === 'ledger') {
-        btnLedger.classList.add('active');
-        btnAttendance.classList.remove('active');
-        vLedger.classList.remove('hidden');
-        vAttendance.classList.add('hidden');
+        btnLedger.classList.add('active'); btnAttendance.classList.remove('active');
+        vLedger.classList.remove('hidden'); vAttendance.classList.add('hidden');
         renderLabourLedgerTable();
       } else {
-        btnAttendance.classList.add('active');
-        btnLedger.classList.remove('active');
-        vAttendance.classList.remove('hidden');
-        vLedger.classList.add('hidden');
+        btnAttendance.classList.add('active'); btnLedger.classList.remove('active');
+        vAttendance.classList.remove('hidden'); vLedger.classList.add('hidden');
         renderLabourAttendanceTable();
       }
     }
@@ -2184,44 +1518,25 @@
       const tbody = document.getElementById('samaanTableBody');
       if (!tbody) return;
       tbody.innerHTML = '';
-      
-      let totalValue = 0;
-      let totalPaid = 0;
-      let runningBalance = 0;
+      let totalValue = 0, totalPaid = 0, runningBalance = 0;
 
-      const records = (data.samaan || [])
-        .filter(s => {
-          const matchesParty = (filterParty === 'ALL' || s.refFrom === filterParty);
-          const matchesDate = checkDateInRange(s.date, dateFilter, 'samaanStartDate', 'samaanEndDate');
-          let matchesSearch = true;
-          if (searchKeyword) {
-            const searchableText = `${s.samaanIn || ''} ${s.refFrom || ''} ${s.refTo || ''} ${s.status || ''} ${s.reason || ''} ${s.remarks || ''}`.toLowerCase();
-            matchesSearch = searchableText.includes(searchKeyword);
-          }
-          return matchesParty && matchesDate && matchesSearch;
-        })
-        .sort((a,b) => {
-          const timeDiff = (b.updatedAtTime || 0) - (a.updatedAtTime || 0);
-          if (timeDiff !== 0) return timeDiff;
-          return (b.date || '').localeCompare(a.date || '');
-        });
+      const records = (data.samaan || []).filter(s => {
+        const matchesParty = (filterParty === 'ALL' || s.refFrom === filterParty);
+        const matchesDate = checkDateInRange(s.date, dateFilter, 'samaanStartDate', 'samaanEndDate');
+        const matchesSearch = !searchKeyword || `${s.samaanIn || ''} ${s.refFrom || ''} ${s.refTo || ''} ${s.status || ''} ${s.reason || ''} ${s.remarks || ''}`.toLowerCase().includes(searchKeyword);
+        return matchesParty && matchesDate && matchesSearch;
+      }).sort((a,b) => {
+        const timeDiff = (b.updatedAtTime || 0) - (a.updatedAtTime || 0);
+        return timeDiff !== 0 ? timeDiff : (b.date || '').localeCompare(a.date || '');
+      });
 
       records.forEach(s => {
         const val = Number(s.amount) || 0;
         const paid = Number(s.paidAmount) || (s.status.includes('CLEARED') ? val : 0);
-
-        totalValue += val;
-        totalPaid += paid;
-        runningBalance += (val - paid);
-
+        totalValue += val; totalPaid += paid; runningBalance += (val - paid);
         let badgeClass = "badge-neutral";
-        if (runningBalance <= 0 || s.status.includes("RETURNED") || s.status.includes("CLEARED")) {
-          badgeClass = "badge-paid";
-        }
-        if (runningBalance > 0 && s.status.includes("PENDING")) {
-          badgeClass = "badge-pending";
-        }
-
+        if (runningBalance <= 0 || s.status.includes("RETURNED") || s.status.includes("CLEARED")) badgeClass = "badge-paid";
+        if (runningBalance > 0 && s.status.includes("PENDING")) badgeClass = "badge-pending";
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td><strong>${s.date || '-'}</strong></td>
@@ -2240,7 +1555,6 @@
         `;
         tbody.appendChild(tr);
       });
-
       document.getElementById('samTotalValue').textContent = '₹' + totalValue.toLocaleString('en-IN');
       document.getElementById('samTotalPaid').textContent = '₹' + totalPaid.toLocaleString('en-IN');
       document.getElementById('samTotalBalance').textContent = '₹' + Math.max(0, runningBalance).toLocaleString('en-IN');
@@ -2253,6 +1567,8 @@
       document.getElementById('samDate').value = new Date().toISOString().split('T')[0];
       document.getElementById('samAmount').value = '';
       document.getElementById('samPaid').value = '';
+      document.getElementById('samAmtCalcPreview').textContent = '';
+      document.getElementById('samPaidCalcPreview').textContent = '';
       document.getElementById('samIn').value = '';
       document.getElementById('samOut').value = '';
       document.getElementById('samRefTo').value = '';
@@ -2270,27 +1586,12 @@
     function editSamaan(id) {
       const data = getActiveDataset();
       const s = (data.samaan || []).find(x => x.id === id);
-      if (!s) {
-        alert("Samaan record nahi mila!");
-        return;
-      }
-
+      if (!s) { alert("Samaan record nahi mila!"); return; }
       const partySelect = document.getElementById('samPartySelect');
       const partyVal = s.refFrom || '';
-      let hasParty = false;
-      for (let i = 0; i < partySelect.options.length; i++) {
-        if (partySelect.options[i].value === partyVal) {
-          hasParty = true;
-          break;
-        }
+      if (partyVal && ![...partySelect.options].some(o => o.value === partyVal)) {
+        const opt = document.createElement('option'); opt.value = partyVal; opt.textContent = partyVal; partySelect.appendChild(opt);
       }
-      if (!hasParty && partyVal) {
-        const opt = document.createElement('option');
-        opt.value = partyVal;
-        opt.textContent = partyVal;
-        partySelect.appendChild(opt);
-      }
-
       document.getElementById('samEditId').value = s.id;
       document.getElementById('samFormHeaderTitle').textContent = "✏️ Edit Samaan (" + (s.samaanIn || 'Item') + ")";
       document.getElementById('samSubmitBtn').textContent = "Update Samaan Record";
@@ -2299,11 +1600,12 @@
       document.getElementById('samIn').value = s.samaanIn || '';
       document.getElementById('samAmount').value = s.amount || '';
       document.getElementById('samPaid').value = s.paidAmount || '';
+      document.getElementById('samAmtCalcPreview').textContent = '';
+      document.getElementById('samPaidCalcPreview').textContent = '';
       document.getElementById('samOut').value = s.samaanOut || '';
       document.getElementById('samRefTo').value = s.refTo || '';
       document.getElementById('samStatus').value = s.status || 'RECEIVED / IN USE';
       document.getElementById('samReason').value = s.reason || '';
-
       const container = document.getElementById('samFormContainer');
       container.classList.remove('hidden');
       container.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2314,41 +1616,34 @@
       if (!requireActiveMember()) return;
       const data = getActiveDataset();
       const editId = document.getElementById('samEditId').value;
-      const val = parseFloat(document.getElementById('samAmount').value) || 0;
-      const paid = parseFloat(document.getElementById('samPaid').value) || 0;
+      const rawVal = document.getElementById('samAmount').value;
+      const solvedVal = evaluateMathExpression(rawVal);
+      const val = solvedVal !== null ? solvedVal : (parseFloat(rawVal) || 0);
+      const rawPaid = document.getElementById('samPaid').value;
+      const solvedPaid = evaluateMathExpression(rawPaid);
+      const paid = solvedPaid !== null ? solvedPaid : (parseFloat(rawPaid) || 0);
 
       const record = {
         id: editId || 'sam_' + Date.now(),
         date: document.getElementById('samDate').value,
         refFrom: document.getElementById('samPartySelect').value.trim(),
         samaanIn: document.getElementById('samIn').value.trim(),
-        amount: val,
-        paidAmount: paid,
+        amount: val, paidAmount: paid,
         samaanOut: document.getElementById('samOut').value.trim(),
         refTo: document.getElementById('samRefTo').value.trim(),
         status: document.getElementById('samStatus').value,
         reason: document.getElementById('samReason').value.trim(),
-        updatedBy: currentMember.name,
-        updatedAtTime: Date.now()
+        updatedBy: currentMember.name, updatedAtTime: Date.now()
       };
-
       if (editId) {
         const idx = data.samaan.findIndex(x => x.id === editId);
-        if (idx !== -1) {
-          data.samaan[idx] = record;
-        }
+        if (idx !== -1) data.samaan[idx] = record;
         logAction("Edit Samaan", `Updated Samaan: ${record.samaanIn} (${record.refFrom})`);
       } else {
         data.samaan.unshift(record);
         logAction("Add Samaan", `Added Samaan: ${record.samaanIn} (${record.refFrom} ₹${val})`);
       }
-
-      saveLocal();
-      renderSamaanTable();
-      renderLogs();
-      closeSamaanForm();
-      e.target.reset();
-      syncCloud();
+      saveLocal(); renderSamaanTable(); renderLogs(); closeSamaanForm(); e.target.reset(); syncCloud();
     }
 
     function deleteSamaan(id) {
@@ -2356,20 +1651,11 @@
       if (!confirm("Samaan entry delete karni hai?")) return;
       const data = getActiveDataset();
       const item = data.samaan.find(x => x.id === id);
-
-      if (!systemData.deletedIds) {
-        systemData.deletedIds = [];
-      }
-      if (!systemData.deletedIds.includes(id)) {
-        systemData.deletedIds.push(id);
-      }
-
+      if (!systemData.deletedIds) systemData.deletedIds = [];
+      if (!systemData.deletedIds.includes(id)) systemData.deletedIds.push(id);
       data.samaan = data.samaan.filter(x => x.id !== id);
       logAction("Delete Samaan", `Deleted: ${item ? item.samaanIn : ''}`);
-      saveLocal();
-      renderSamaanTable();
-      renderLogs();
-      syncCloud();
+      saveLocal(); renderSamaanTable(); renderLogs(); syncCloud();
     }
 
     // --- HELPER: FAST BASE64 UTF-8 ENCODE / DECODE ---
@@ -2386,106 +1672,54 @@
     function base64ToUtf8(b64) {
       const binary = atob(b64.replace(/\s+/g, ''));
       const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) {
-        bytes[i] = binary.charCodeAt(i);
-      }
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
       return new TextDecoder().decode(bytes);
     }
 
-    // --- HELPER: ENSURE DATA BRANCH EXISTS (CACHED PER SESSION FOR MAX SPEED) ---
+    // --- HELPER: ENSURE DATA BRANCH EXISTS (CACHED PER SESSION) ---
     async function ensureDataBranch(token) {
       if (isDataBranchVerified) return true;
       const branchUrl = `https://api.github.com/repos/${GITHUB_REPO}/branches/${GITHUB_DATA_BRANCH}`;
-      const checkRes = await fetch(branchUrl, {
-        headers: {
-          'Authorization': `token ${token}`,
-          'Accept': 'application/vnd.github.v3+json'
-        }
-      });
-      if (checkRes.status === 200) {
-        isDataBranchVerified = true;
-        return true;
-      }
-
-      const repoRes = await fetch(`https://api.github.com/repos/${GITHUB_REPO}`, {
-        headers: {
-          'Authorization': `token ${token}`,
-          'Accept': 'application/vnd.github.v3+json'
-        }
-      });
+      const checkRes = await fetch(branchUrl, { headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' } });
+      if (checkRes.status === 200) { isDataBranchVerified = true; return true; }
+      const repoRes = await fetch(`https://api.github.com/repos/${GITHUB_REPO}`, { headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' } });
       if (!repoRes.ok) return false;
       const repoInfo = await repoRes.json();
       const defaultBranch = repoInfo.default_branch || 'main';
-
-      const refRes = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/git/refs/heads/${defaultBranch}`, {
-        headers: {
-          'Authorization': `token ${token}`,
-          'Accept': 'application/vnd.github.v3+json'
-        }
-      });
+      const refRes = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/git/refs/heads/${defaultBranch}`, { headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' } });
       if (!refRes.ok) return false;
       const refData = await refRes.json();
-
       const createRes = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/git/refs`, {
         method: 'POST',
-        headers: {
-          'Authorization': `token ${token}`,
-          'Accept': 'application/vnd.github.v3+json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          ref: `refs/heads/${GITHUB_DATA_BRANCH}`,
-          sha: refData.object.sha
-        })
+        headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ref: `refs/heads/${GITHUB_DATA_BRANCH}`, sha: refData.object.sha })
       });
       if (createRes.ok) isDataBranchVerified = true;
       return createRes.ok;
     }
 
-    // --- ULTRA-FAST CONFLICT-FREE SYNC (CACHED BRANCH + QUEUED PUSH + LWW MERGE) ---
+    // --- ULTRA-FAST CONFLICT-FREE SYNC ---
     async function syncCloud(retryCount = 0) {
       const token = getPatToken();
-      if (!token) {
-        updateSyncBadge("Token Not Set (Open Settings)", "var(--danger)");
-        return;
-      }
-
-      if (isSyncing && retryCount === 0) {
-        pendingSyncAfterCurrent = true;
-        return;
-      }
+      if (!token) { updateSyncBadge("Token Not Set (Open Settings)", "var(--danger)"); return; }
+      if (isSyncing && retryCount === 0) { pendingSyncAfterCurrent = true; return; }
       isSyncing = true;
       pendingSyncAfterCurrent = false;
-
       updateSyncBadge("Syncing Live...", "var(--accent)");
       const iconEl = document.getElementById('syncIcon');
       if (iconEl) iconEl.classList.add('sync-pulse');
 
       try {
-        if (!isDataBranchVerified) {
-          await ensureDataBranch(token);
-        }
-
+        if (!isDataBranchVerified) await ensureDataBranch(token);
         const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_FILE}?ref=${GITHUB_DATA_BRANCH}&_t=${Date.now()}`;
-        const getRes = await fetch(url, {
-          cache: 'no-store',
-          headers: {
-            'Authorization': `token ${token}`,
-            'Accept': 'application/vnd.github.v3+json'
-          }
-        });
-
+        const getRes = await fetch(url, { cache: 'no-store', headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' } });
         if (getRes.status === 200) {
           const fileData = await getRes.json();
           fileSha = fileData.sha;
           const rawContent = base64ToUtf8(fileData.content);
           let cloudData;
-          try {
-            const parsed = JSON.parse(rawContent);
-            cloudData = await decryptPayload(parsed, MASTER_PASSPHRASE);
-          } catch(e) {
-            cloudData = JSON.parse(rawContent);
-          }
+          try { cloudData = await decryptPayload(JSON.parse(rawContent), MASTER_PASSPHRASE); }
+          catch(e) { cloudData = JSON.parse(rawContent); }
           mergeState(cloudData);
         } else if (getRes.status === 404) {
           fileSha = null;
@@ -2495,20 +1729,13 @@
 
         const securePacket = await encryptPayload(systemData, MASTER_PASSPHRASE);
         const encodedContent = utf8ToBase64(JSON.stringify(securePacket));
-
         const putUrl = `https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_FILE}`;
         const putRes = await fetch(putUrl, {
           method: 'PUT',
-          headers: {
-            'Authorization': `token ${token}`,
-            'Accept': 'application/vnd.github.v3+json',
-            'Content-Type': 'application/json'
-          },
+          headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json', 'Content-Type': 'application/json' },
           body: JSON.stringify({
             message: `Guru Shraddha live sync by ${currentMember ? currentMember.name : 'System'} [${new Date().toLocaleString('en-IN')}]`,
-            content: encodedContent,
-            branch: GITHUB_DATA_BRANCH,
-            ...(fileSha && { sha: fileSha })
+            content: encodedContent, branch: GITHUB_DATA_BRANCH, ...(fileSha && { sha: fileSha })
           })
         });
 
@@ -2517,16 +1744,11 @@
           await new Promise(r => setTimeout(r, 250 * (retryCount + 1)));
           return syncCloud(retryCount + 1);
         }
-
         if (putRes.ok) {
           const putData = await putRes.json();
           fileSha = putData.content.sha;
           saveLocal();
-          renderBookSelectors();
-          renderExpenseCategoryDropdowns();
-          renderWorkerDropdowns();
-          renderPartyDropdowns();
-          renderAllViews();
+          renderBookSelectors(); renderExpenseCategoryDropdowns(); renderWorkerDropdowns(); renderPartyDropdowns(); renderAllViews();
           updateSyncBadge("Live Synced (data branch) 🟢", "var(--success)");
           const lstEl = document.getElementById('lastSyncedTime');
           if (lstEl) lstEl.textContent = "Last: " + new Date().toLocaleTimeString('en-IN');
@@ -2539,10 +1761,7 @@
       } finally {
         isSyncing = false;
         if (iconEl) iconEl.classList.remove('sync-pulse');
-        if (pendingSyncAfterCurrent) {
-          pendingSyncAfterCurrent = false;
-          setTimeout(() => syncCloud(0), 150);
-        }
+        if (pendingSyncAfterCurrent) { pendingSyncAfterCurrent = false; setTimeout(() => syncCloud(0), 150); }
       }
     }
 
@@ -2550,35 +1769,19 @@
       const token = getPatToken();
       if (!token || isSyncing || document.hidden) return;
       const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_FILE}?ref=${GITHUB_DATA_BRANCH}&_t=${Date.now()}`;
-
       try {
-        const getRes = await fetch(url, {
-          cache: 'no-store',
-          headers: {
-            'Authorization': `token ${token}`,
-            'Accept': 'application/vnd.github.v3+json'
-          }
-        });
-
+        const getRes = await fetch(url, { cache: 'no-store', headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' } });
         if (getRes.status === 200) {
           const fileData = await getRes.json();
           if (fileSha && fileData.sha !== fileSha) {
             fileSha = fileData.sha;
             const rawContent = base64ToUtf8(fileData.content);
             let cloudData;
-            try {
-              const parsed = JSON.parse(rawContent);
-              cloudData = await decryptPayload(parsed, MASTER_PASSPHRASE);
-            } catch(e) {
-              cloudData = JSON.parse(rawContent);
-            }
+            try { cloudData = await decryptPayload(JSON.parse(rawContent), MASTER_PASSPHRASE); }
+            catch(e) { cloudData = JSON.parse(rawContent); }
             mergeState(cloudData);
             saveLocal();
-            renderBookSelectors();
-            renderExpenseCategoryDropdowns();
-            renderWorkerDropdowns();
-            renderPartyDropdowns();
-            renderAllViews();
+            renderBookSelectors(); renderExpenseCategoryDropdowns(); renderWorkerDropdowns(); renderPartyDropdowns(); renderAllViews();
             updateSyncBadge("Live Synced (data branch) 🟢", "var(--success)");
             const lstEl = document.getElementById('lastSyncedTime');
             if (lstEl) lstEl.textContent = "Updated: " + new Date().toLocaleTimeString('en-IN');
@@ -2589,29 +1792,21 @@
       } catch (e) {}
     }
 
-    // --- LAST-WRITE-WINS MERGE FUNCTION (WITH DELETED TOMBSTONES) ---
+    // --- LAST-WRITE-WINS MERGE FUNCTION ---
     function mergeState(cloud) {
       if (!cloud) return;
-
       if (cloud.deletedIds && Array.isArray(cloud.deletedIds)) {
         systemData.deletedIds = Array.from(new Set([...(systemData.deletedIds || []), ...cloud.deletedIds]));
       }
       const deletedSet = new Set(systemData.deletedIds || []);
 
-      // LWW FOR BOOKS
       if (cloud.books && Array.isArray(cloud.books)) {
         const bookMap = new Map();
-        cloud.books.forEach(b => {
-          if (!deletedSet.has(b.id)) {
-            bookMap.set(b.id, b);
-          }
-        });
+        cloud.books.forEach(b => { if (!deletedSet.has(b.id)) bookMap.set(b.id, b); });
         systemData.books.forEach(b => {
           if (!deletedSet.has(b.id)) {
             const existing = bookMap.get(b.id);
-            if (!existing || ((b.updatedAtTime || 0) >= (existing.updatedAtTime || 0))) {
-              bookMap.set(b.id, b);
-            }
+            if (!existing || ((b.updatedAtTime || 0) >= (existing.updatedAtTime || 0))) bookMap.set(b.id, b);
           }
         });
         systemData.books = Array.from(bookMap.values());
@@ -2619,109 +1814,40 @@
 
       if (cloud.bookData) {
         Object.keys(cloud.bookData).forEach(bid => {
-          if (!systemData.bookData[bid]) {
-            systemData.bookData[bid] = {
-              repairing: [],
-              labour: [],
-              samaan: []
-            };
-          }
-          const cData = cloud.bookData[bid];
-          const lData = systemData.bookData[bid];
-
-          // LWW MERGE FOR REPAIRING
-          const repMap = new Map();
-          (cData.repairing || []).forEach(x => {
-            if (!deletedSet.has(x.id)) {
-              repMap.set(x.id, x);
-            }
-          });
-          (lData.repairing || []).forEach(x => {
-            if (!deletedSet.has(x.id)) {
-              const existing = repMap.get(x.id);
-              if (!existing || ((x.updatedAtTime || 0) >= (existing.updatedAtTime || 0))) {
-                repMap.set(x.id, x);
+          if (!systemData.bookData[bid]) systemData.bookData[bid] = { repairing: [], labour: [], samaan: [] };
+          const cData = cloud.bookData[bid], lData = systemData.bookData[bid];
+          ['repairing', 'labour', 'samaan'].forEach(key => {
+            const map = new Map();
+            (cData[key] || []).forEach(x => { if (!deletedSet.has(x.id)) map.set(x.id, x); });
+            (lData[key] || []).forEach(x => {
+              if (!deletedSet.has(x.id)) {
+                const existing = map.get(x.id);
+                if (!existing || ((x.updatedAtTime || 0) >= (existing.updatedAtTime || 0))) map.set(x.id, x);
               }
-            }
+            });
+            lData[key] = Array.from(map.values());
           });
-          lData.repairing = Array.from(repMap.values());
-
-          // LWW MERGE FOR LABOUR
-          const labMap = new Map();
-          (cData.labour || []).forEach(x => {
-            if (!deletedSet.has(x.id)) {
-              labMap.set(x.id, x);
-            }
-          });
-          (lData.labour || []).forEach(x => {
-            if (!deletedSet.has(x.id)) {
-              const existing = labMap.get(x.id);
-              if (!existing || ((x.updatedAtTime || 0) >= (existing.updatedAtTime || 0))) {
-                labMap.set(x.id, x);
-              }
-            }
-          });
-          lData.labour = Array.from(labMap.values());
-
-          // LWW MERGE FOR SAMAAN
-          const samMap = new Map();
-          (cData.samaan || []).forEach(x => {
-            if (!deletedSet.has(x.id)) {
-              samMap.set(x.id, x);
-            }
-          });
-          (lData.samaan || []).forEach(x => {
-            if (!deletedSet.has(x.id)) {
-              const existing = samMap.get(x.id);
-              if (!existing || ((x.updatedAtTime || 0) >= (existing.updatedAtTime || 0))) {
-                samMap.set(x.id, x);
-              }
-            }
-          });
-          lData.samaan = Array.from(samMap.values());
         });
       }
 
-      // CATEGORIES WITH TOMBSTONE FILTERING
-      if (cloud.expenseCategories) {
-        const combined = Array.from(new Set([...systemData.expenseCategories, ...cloud.expenseCategories]));
-        systemData.expenseCategories = combined.filter(c => !deletedSet.has("cat_" + c));
-      }
-
-      // WORKERS WITH TOMBSTONE FILTERING
-      if (cloud.workers) {
-        const combinedW = Array.from(new Set([...systemData.workers, ...cloud.workers]));
-        systemData.workers = combinedW.filter(w => !deletedSet.has("worker_" + w));
-      }
-
-      // PARTIES WITH TOMBSTONE FILTERING
-      if (cloud.parties) {
-        const combinedP = Array.from(new Set([...systemData.parties, ...cloud.parties]));
-        systemData.parties = combinedP.filter(p => !deletedSet.has("party_" + p));
-      }
+      if (cloud.expenseCategories) systemData.expenseCategories = Array.from(new Set([...systemData.expenseCategories, ...cloud.expenseCategories])).filter(c => !deletedSet.has("cat_" + c));
+      if (cloud.workers) systemData.workers = Array.from(new Set([...systemData.workers, ...cloud.workers])).filter(w => !deletedSet.has("worker_" + w));
+      if (cloud.parties) systemData.parties = Array.from(new Set([...systemData.parties, ...cloud.parties])).filter(p => !deletedSet.has("party_" + p));
 
       if (cloud.members) {
         const memberMap = new Map();
         cloud.members.forEach(x => memberMap.set(x.id, x));
         systemData.members.forEach(x => {
           const existing = memberMap.get(x.id);
-          if (!existing || ((x.updatedAtTime || 0) >= (existing.updatedAtTime || 0))) {
-            memberMap.set(x.id, x);
-          }
+          if (!existing || ((x.updatedAtTime || 0) >= (existing.updatedAtTime || 0))) memberMap.set(x.id, x);
         });
         systemData.members = Array.from(memberMap.values());
       }
       if (cloud.activityLogs) {
         const logMap = new Map();
         cloud.activityLogs.forEach(x => logMap.set(x.id, x));
-        systemData.activityLogs.forEach(x => {
-          if (!logMap.has(x.id)) {
-            logMap.set(x.id, x);
-          }
-        });
-        systemData.activityLogs = Array.from(logMap.values())
-          .sort((a,b) => (b.timestampTime || 0) - (a.timestampTime || 0))
-          .slice(0, 200);
+        systemData.activityLogs.forEach(x => { if (!logMap.has(x.id)) logMap.set(x.id, x); });
+        systemData.activityLogs = Array.from(logMap.values()).sort((a,b) => (b.timestampTime || 0) - (a.timestampTime || 0)).slice(0, 200);
       }
     }
 
@@ -2732,33 +1858,26 @@
       select.innerHTML = '';
       systemData.books.forEach(b => {
         const opt = document.createElement('option');
-        opt.value = b.id;
-        opt.textContent = b.name;
-        if (b.id === systemData.activeBookId) {
-          opt.selected = true;
-        }
+        opt.value = b.id; opt.textContent = b.name;
+        if (b.id === systemData.activeBookId) opt.selected = true;
         select.appendChild(opt);
       });
       document.getElementById('activeBookDisplay').textContent = "Book: " + getActiveBookObj().name;
     }
 
     function changeActiveBook(bookId) {
-      systemData.activeBookId = bookId;
-      saveLocal();
-      renderBookSelectors();
-      renderAllViews();
+      systemData.activeBookId = bookId; saveLocal(); renderBookSelectors(); renderAllViews();
     }
 
     function openBookManagerModal() {
-      renderBookManagerList();
-      document.getElementById('bookManagerModal').classList.remove('hidden');
+      renderBookManagerList(); document.getElementById('bookManagerModal').classList.remove('hidden');
     }
 
     function renderBookManagerList() {
       const container = document.getElementById('bookListContainer');
       if (!container) return;
       container.innerHTML = '';
-      systemData.books.forEach((b) => {
+      systemData.books.forEach(b => {
         const div = document.createElement('div');
         div.style = "display:flex; justify-content:space-between; align-items:center; background:var(--card-inner); padding:10px 12px; border-radius:8px; border:1px solid var(--border);";
         div.innerHTML = `
@@ -2780,24 +1899,11 @@
       if (!name || !name.trim()) return;
       const cleanName = name.trim().toUpperCase();
       const newId = "book_" + Date.now();
-      systemData.books.push({
-        id: newId,
-        name: cleanName,
-        createdAt: new Date().toISOString().split('T')[0],
-        updatedAtTime: Date.now()
-      });
-      systemData.bookData[newId] = {
-        repairing: [],
-        labour: [],
-        samaan: []
-      };
+      systemData.books.push({ id: newId, name: cleanName, createdAt: new Date().toISOString().split('T')[0], updatedAtTime: Date.now() });
+      systemData.bookData[newId] = { repairing: [], labour: [], samaan: [] };
       systemData.activeBookId = newId;
       logAction("Create Book", `Created new Book: ${cleanName}`);
-      saveLocal();
-      renderBookSelectors();
-      renderBookManagerList();
-      renderAllViews();
-      syncCloud();
+      saveLocal(); renderBookSelectors(); renderBookManagerList(); renderAllViews(); syncCloud();
     }
 
     function renameBook(id) {
@@ -2805,46 +1911,28 @@
       if (!b) return;
       const newName = prompt("Book ka naya naam:", b.name);
       if (!newName || !newName.trim()) return;
-      b.name = newName.trim().toUpperCase();
-      b.updatedAtTime = Date.now();
+      b.name = newName.trim().toUpperCase(); b.updatedAtTime = Date.now();
       logAction("Rename Book", `Renamed Book to ${b.name}`);
-      saveLocal();
-      renderBookSelectors();
-      renderBookManagerList();
-      syncCloud();
+      saveLocal(); renderBookSelectors(); renderBookManagerList(); syncCloud();
     }
 
     function deleteBook(id) {
-      if (systemData.books.length <= 1) {
-        alert("Kam se kam ek active Book hona zaroori hai!");
-        return;
-      }
+      if (systemData.books.length <= 1) { alert("Kam se kam ek active Book hona zaroori hai!"); return; }
       const b = systemData.books.find(x => x.id === id);
       if (!confirm(`Kya aap Book "${b.name}" aur iska poora hisaab-kitaab delete karna chahte hain?`)) return;
-      
-      if (!systemData.deletedIds) {
-        systemData.deletedIds = [];
-      }
+      if (!systemData.deletedIds) systemData.deletedIds = [];
       systemData.deletedIds.push(id);
-
       systemData.books = systemData.books.filter(x => x.id !== id);
       delete systemData.bookData[id];
-      if (systemData.activeBookId === id) {
-        systemData.activeBookId = systemData.books[0].id;
-      }
+      if (systemData.activeBookId === id) systemData.activeBookId = systemData.books[0].id;
       logAction("Delete Book", `Deleted Book: ${b.name}`);
-      saveLocal();
-      renderBookSelectors();
-      renderBookManagerList();
-      renderAllViews();
-      syncCloud();
+      saveLocal(); renderBookSelectors(); renderBookManagerList(); renderAllViews(); syncCloud();
     }
 
     // --- MASTER CONFIG & SECURITY GATE ---
     function unlockMasterGate(bypassCheck = false) {
       const passInput = document.getElementById('masterPassInput');
       const pass = passInput ? passInput.value.trim() : "";
-      
       if (bypassCheck || pass === MASTER_PASSPHRASE) {
         sessionStorage.setItem('gs_master_unlocked', 'true');
         document.getElementById('masterLockGate').classList.add('hidden');
@@ -2868,37 +1956,19 @@
       }
     }
 
-    function getPatToken() {
-      return localStorage.getItem('gs_github_pat') || '';
-    }
+    function getPatToken() { return localStorage.getItem('gs_github_pat') || ''; }
 
-    // --- CRYPTO UTILITIES (AES-256-GCM WITH KEY CACHING FOR SPEED) ---
+    // --- CRYPTO UTILITIES (AES-256-GCM WITH KEY CACHING) ---
     async function deriveCryptoKey(passphrase, salt) {
       const saltKey = passphrase + "|" + btoa(String.fromCharCode(...salt));
-      if (cryptoKeyCache.has(saltKey)) {
-        return cryptoKeyCache.get(saltKey);
-      }
+      if (cryptoKeyCache.has(saltKey)) return cryptoKeyCache.get(saltKey);
       const enc = new TextEncoder();
       const keyMaterial = await crypto.subtle.importKey("raw", enc.encode(passphrase), "PBKDF2", false, ["deriveKey"]);
       const derived = await crypto.subtle.deriveKey(
-        {
-          name: "PBKDF2",
-          salt: salt,
-          iterations: 100000,
-          hash: "SHA-256"
-        },
-        keyMaterial,
-        {
-          name: "AES-GCM",
-          length: 256
-        },
-        false,
-        ["encrypt", "decrypt"]
+        { name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" },
+        keyMaterial, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
       );
-      if (cryptoKeyCache.size > 10) {
-        const firstKey = cryptoKeyCache.keys().next().value;
-        cryptoKeyCache.delete(firstKey);
-      }
+      if (cryptoKeyCache.size > 10) cryptoKeyCache.delete(cryptoKeyCache.keys().next().value);
       cryptoKeyCache.set(saltKey, derived);
       return derived;
     }
@@ -2908,15 +1978,7 @@
       const salt = crypto.getRandomValues(new Uint8Array(16));
       const iv = crypto.getRandomValues(new Uint8Array(12));
       const key = await deriveCryptoKey(passphrase, salt);
-      const plaintext = enc.encode(JSON.stringify(dataObj));
-      const encrypted = await crypto.subtle.encrypt(
-        {
-          name: "AES-GCM",
-          iv: iv
-        },
-        key,
-        plaintext
-      );
+      const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(JSON.stringify(dataObj)));
       return {
         cipher: btoa(String.fromCharCode(...new Uint8Array(encrypted))),
         iv: btoa(String.fromCharCode(...iv)),
@@ -2926,21 +1988,12 @@
     }
 
     async function decryptPayload(packet, passphrase) {
-      if (!packet.cipher || !packet.iv || !packet.salt) {
-        return packet;
-      }
+      if (!packet.cipher || !packet.iv || !packet.salt) return packet;
       const salt = Uint8Array.from(atob(packet.salt), c => c.charCodeAt(0));
       const iv = Uint8Array.from(atob(packet.iv), c => c.charCodeAt(0));
       const cipher = Uint8Array.from(atob(packet.cipher), c => c.charCodeAt(0));
       const key = await deriveCryptoKey(passphrase, salt);
-      const decrypted = await crypto.subtle.decrypt(
-        {
-          name: "AES-GCM",
-          iv: iv
-        },
-        key,
-        cipher
-      );
+      const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, cipher);
       return JSON.parse(new TextDecoder().decode(decrypted));
     }
 
@@ -2949,23 +2002,11 @@
       const formSelect = document.getElementById('repCategory');
       const filterSelect = document.getElementById('expenseCategoryFilter');
       const curFilter = filterSelect?.value || "ALL";
-
       if (formSelect) formSelect.innerHTML = '';
       if (filterSelect) filterSelect.innerHTML = '<option value="ALL">All Categories</option>';
-
       systemData.expenseCategories.forEach(cat => {
-        if (formSelect) {
-          const opt1 = document.createElement('option');
-          opt1.value = cat;
-          opt1.textContent = cat;
-          formSelect.appendChild(opt1);
-        }
-        if (filterSelect) {
-          const opt2 = document.createElement('option');
-          opt2.value = cat;
-          opt2.textContent = cat;
-          filterSelect.appendChild(opt2);
-        }
+        if (formSelect) { const o = document.createElement('option'); o.value = cat; o.textContent = cat; formSelect.appendChild(o); }
+        if (filterSelect) { const o = document.createElement('option'); o.value = cat; o.textContent = cat; filterSelect.appendChild(o); }
       });
       if (filterSelect) filterSelect.value = curFilter;
     }
@@ -2974,16 +2015,9 @@
       const name = prompt("Nayi Category ka naam daalein:");
       if (!name || !name.trim()) return;
       const clean = name.trim();
-      
-      // Remove from tombstone if re-adding
-      if (systemData.deletedIds) {
-        systemData.deletedIds = systemData.deletedIds.filter(id => id !== "cat_" + clean);
-      }
-
+      if (systemData.deletedIds) systemData.deletedIds = systemData.deletedIds.filter(id => id !== "cat_" + clean);
       if (!systemData.expenseCategories.includes(clean)) {
-        systemData.expenseCategories.push(clean);
-        saveLocal();
-        renderExpenseCategoryDropdowns();
+        systemData.expenseCategories.push(clean); saveLocal(); renderExpenseCategoryDropdowns();
         const repCat = document.getElementById('repCategory');
         if (repCat) repCat.value = clean;
         syncCloud();
@@ -2994,23 +2028,11 @@
       const filterSelect = document.getElementById('workerGroupFilter');
       const formSelect = document.getElementById('labGroup');
       const current = filterSelect?.value || "ALL";
-
       if (filterSelect) filterSelect.innerHTML = '<option value="ALL">All Workers Combined</option>';
       if (formSelect) formSelect.innerHTML = '';
-
       systemData.workers.forEach(w => {
-        if (formSelect) {
-          const opt1 = document.createElement('option');
-          opt1.value = w;
-          opt1.textContent = w;
-          formSelect.appendChild(opt1);
-        }
-        if (filterSelect) {
-          const opt2 = document.createElement('option');
-          opt2.value = w;
-          opt2.textContent = w;
-          filterSelect.appendChild(opt2);
-        }
+        if (formSelect) { const o = document.createElement('option'); o.value = w; o.textContent = w; formSelect.appendChild(o); }
+        if (filterSelect) { const o = document.createElement('option'); o.value = w; o.textContent = w; filterSelect.appendChild(o); }
       });
       if (filterSelect) filterSelect.value = current;
     }
@@ -3019,37 +2041,24 @@
       const filterSelect = document.getElementById('partyFilterSelect');
       const formSelect = document.getElementById('samPartySelect');
       const current = filterSelect?.value || "ALL";
-
       if (filterSelect) filterSelect.innerHTML = '<option value="ALL">All Parties Combined</option>';
       if (formSelect) formSelect.innerHTML = '';
-
       systemData.parties.forEach(p => {
-        if (formSelect) {
-          const opt1 = document.createElement('option');
-          opt1.value = p;
-          opt1.textContent = p;
-          formSelect.appendChild(opt1);
-        }
-        if (filterSelect) {
-          const opt2 = document.createElement('option');
-          opt2.value = p;
-          opt2.textContent = p;
-          filterSelect.appendChild(opt2);
-        }
+        if (formSelect) { const o = document.createElement('option'); o.value = p; o.textContent = p; formSelect.appendChild(o); }
+        if (filterSelect) { const o = document.createElement('option'); o.value = p; o.textContent = p; filterSelect.appendChild(o); }
       });
       if (filterSelect) filterSelect.value = current;
     }
 
     function openMemberManagerDirect() {
-      renderDirectMemberList();
-      document.getElementById('directMemberManagerModal').classList.remove('hidden');
+      renderDirectMemberList(); document.getElementById('directMemberManagerModal').classList.remove('hidden');
     }
 
     function renderDirectMemberList() {
       const container = document.getElementById('directMembersListContainer');
       if (!container) return;
       container.innerHTML = '';
-      systemData.members.forEach((m) => {
+      systemData.members.forEach(m => {
         const row = document.createElement('div');
         row.style = "display:flex; justify-content:space-between; align-items:center; background:var(--card-inner); padding:10px 12px; border-radius:8px; border:1px solid var(--border);";
         row.innerHTML = `
@@ -3070,16 +2079,9 @@
       const name = prompt("Family Member ka naam enter karein:");
       if (!name || !name.trim()) return;
       const pin = prompt("Member ke liye 4-Digit Security PIN set karein:");
-      if (!pin || pin.trim().length !== 4 || !/^\d+$/.test(pin)) {
-        alert("PIN sirf 4-digit number hona chahiye!");
-        return;
-      }
-      const newMember = { id: "m_" + Date.now(), name: name.trim(), pin: pin.trim(), role: "Member", updatedAtTime: Date.now() };
-      systemData.members.push(newMember);
-      saveLocal();
-      renderMembersManagement();
-      renderDirectMemberList();
-      syncCloud();
+      if (!pin || pin.trim().length !== 4 || !/^\d+$/.test(pin)) { alert("PIN sirf 4-digit number hona chahiye!"); return; }
+      systemData.members.push({ id: "m_" + Date.now(), name: name.trim(), pin: pin.trim(), role: "Member", updatedAtTime: Date.now() });
+      saveLocal(); renderMembersManagement(); renderDirectMemberList(); syncCloud();
     }
 
     function editMemberDetails(id) {
@@ -3088,37 +2090,21 @@
       const newName = prompt("Member ka naya naam:", m.name);
       if (!newName || !newName.trim()) return;
       const newPin = prompt("Naya 4-Digit PIN:", m.pin);
-      if (!newPin || newPin.trim().length !== 4 || !/^\d+$/.test(newPin)) {
-        alert("PIN sirf 4 digit ka number hona chahiye!");
-        return;
-      }
-      m.name = newName.trim();
-      m.pin = newPin.trim();
-      m.updatedAtTime = Date.now();
-      saveLocal();
-      renderMembersManagement();
-      renderDirectMemberList();
-      
-      if (currentMember && currentMember.id === m.id) {
-        currentMember = m;
-        localStorage.setItem('gs_device_active_member', JSON.stringify(m));
-        updateMemberUI();
-      }
+      if (!newPin || newPin.trim().length !== 4 || !/^\d+$/.test(newPin)) { alert("PIN sirf 4 digit ka number hona chahiye!"); return; }
+      m.name = newName.trim(); m.pin = newPin.trim(); m.updatedAtTime = Date.now();
+      saveLocal(); renderMembersManagement(); renderDirectMemberList();
+      if (currentMember && currentMember.id === m.id) { currentMember = m; localStorage.setItem('gs_device_active_member', JSON.stringify(m)); updateMemberUI(); }
       syncCloud();
     }
 
     function removeFamilyMember(id) {
       if (!confirm("Is member ko delete karna chahte hain?")) return;
       systemData.members = systemData.members.filter(x => x.id !== id);
-      saveLocal();
-      renderMembersManagement();
-      renderDirectMemberList();
-      syncCloud();
+      saveLocal(); renderMembersManagement(); renderDirectMemberList(); syncCloud();
     }
 
     function openWorkerManagerModal() {
-      renderWorkerManagerList();
-      document.getElementById('workerManagerModal').classList.remove('hidden');
+      renderWorkerManagerList(); document.getElementById('workerManagerModal').classList.remove('hidden');
     }
 
     function renderWorkerManagerList() {
@@ -3143,21 +2129,11 @@
       const name = prompt("Naye Worker / Contractor ka naam daalein:");
       if (!name || !name.trim()) return;
       const cleanName = name.trim().toUpperCase();
-      
-      if (systemData.deletedIds) {
-        systemData.deletedIds = systemData.deletedIds.filter(id => id !== "worker_" + cleanName);
-      }
-
-      if (systemData.workers.includes(cleanName)) {
-        alert("Yeh worker pehle se maujood hai!");
-        return;
-      }
+      if (systemData.deletedIds) systemData.deletedIds = systemData.deletedIds.filter(id => id !== "worker_" + cleanName);
+      if (systemData.workers.includes(cleanName)) { alert("Yeh worker pehle se maujood hai!"); return; }
       systemData.workers.push(cleanName);
       logAction("Add Worker", `Added Worker: ${cleanName}`);
-      saveLocal();
-      renderWorkerDropdowns();
-      renderWorkerManagerList();
-      syncCloud();
+      saveLocal(); renderWorkerDropdowns(); renderWorkerManagerList(); syncCloud();
     }
 
     function editWorkerName(index) {
@@ -3166,52 +2142,29 @@
       if (!newName || !newName.trim()) return;
       const cleanName = newName.trim().toUpperCase();
       systemData.workers[index] = cleanName;
-      
-      if (systemData.deletedIds) {
-        systemData.deletedIds = systemData.deletedIds.filter(id => id !== "worker_" + cleanName);
-      }
-
+      if (systemData.deletedIds) systemData.deletedIds = systemData.deletedIds.filter(id => id !== "worker_" + cleanName);
       Object.keys(systemData.bookData).forEach(bid => {
         (systemData.bookData[bid].labour || []).forEach(l => {
-          if (l.workerGroup === oldName) {
-            l.workerGroup = cleanName;
-            l.updatedAtTime = Date.now();
-          }
+          if (l.workerGroup === oldName) { l.workerGroup = cleanName; l.updatedAtTime = Date.now(); }
         });
       });
       logAction("Edit Worker", `Renamed worker from ${oldName} to ${cleanName}`);
-      saveLocal();
-      renderWorkerDropdowns();
-      renderWorkerManagerList();
-      renderLabourLedgerTable();
-      renderLabourAttendanceTable();
-      syncCloud();
+      saveLocal(); renderWorkerDropdowns(); renderWorkerManagerList(); renderLabourLedgerTable(); renderLabourAttendanceTable(); syncCloud();
     }
 
     function deleteWorkerName(index) {
       const name = systemData.workers[index];
-      if (systemData.workers.length <= 1) {
-        alert("Kam se kam ek worker hona chahiye!");
-        return;
-      }
+      if (systemData.workers.length <= 1) { alert("Kam se kam ek worker hona chahiye!"); return; }
       if (!confirm(`Kya aap "${name}" ko delete karna chahte hain?`)) return;
-      
       if (!systemData.deletedIds) systemData.deletedIds = [];
       systemData.deletedIds.push("worker_" + name);
-
       systemData.workers.splice(index, 1);
       logAction("Delete Worker", `Deleted worker: ${name}`);
-      saveLocal();
-      renderWorkerDropdowns();
-      renderWorkerManagerList();
-      renderLabourLedgerTable();
-      renderLabourAttendanceTable();
-      syncCloud();
+      saveLocal(); renderWorkerDropdowns(); renderWorkerManagerList(); renderLabourLedgerTable(); renderLabourAttendanceTable(); syncCloud();
     }
 
     function openPartyManagerModal() {
-      renderPartyManagerList();
-      document.getElementById('partyManagerModal').classList.remove('hidden');
+      renderPartyManagerList(); document.getElementById('partyManagerModal').classList.remove('hidden');
     }
 
     function renderPartyManagerList() {
@@ -3236,21 +2189,11 @@
       const name = prompt("Nayi Party / Vendor ka naam daalein:");
       if (!name || !name.trim()) return;
       const cleanName = name.trim().toUpperCase();
-
-      if (systemData.deletedIds) {
-        systemData.deletedIds = systemData.deletedIds.filter(id => id !== "party_" + cleanName);
-      }
-
-      if (systemData.parties.includes(cleanName)) {
-        alert("Yeh party pehle se maujood hai!");
-        return;
-      }
+      if (systemData.deletedIds) systemData.deletedIds = systemData.deletedIds.filter(id => id !== "party_" + cleanName);
+      if (systemData.parties.includes(cleanName)) { alert("Yeh party pehle se maujood hai!"); return; }
       systemData.parties.push(cleanName);
       logAction("Add Party", `Added Party: ${cleanName}`);
-      saveLocal();
-      renderPartyDropdowns();
-      renderPartyManagerList();
-      syncCloud();
+      saveLocal(); renderPartyDropdowns(); renderPartyManagerList(); syncCloud();
     }
 
     function editPartyName(index) {
@@ -3259,45 +2202,25 @@
       if (!newName || !newName.trim()) return;
       const cleanName = newName.trim().toUpperCase();
       systemData.parties[index] = cleanName;
-      
-      if (systemData.deletedIds) {
-        systemData.deletedIds = systemData.deletedIds.filter(id => id !== "party_" + cleanName);
-      }
-
+      if (systemData.deletedIds) systemData.deletedIds = systemData.deletedIds.filter(id => id !== "party_" + cleanName);
       Object.keys(systemData.bookData).forEach(bid => {
         (systemData.bookData[bid].samaan || []).forEach(s => {
-          if (s.refFrom === oldName) {
-            s.refFrom = cleanName;
-            s.updatedAtTime = Date.now();
-          }
+          if (s.refFrom === oldName) { s.refFrom = cleanName; s.updatedAtTime = Date.now(); }
         });
       });
       logAction("Edit Party", `Renamed party from ${oldName} to ${cleanName}`);
-      saveLocal();
-      renderPartyDropdowns();
-      renderPartyManagerList();
-      renderSamaanTable();
-      syncCloud();
+      saveLocal(); renderPartyDropdowns(); renderPartyManagerList(); renderSamaanTable(); syncCloud();
     }
 
     function deletePartyName(index) {
       const name = systemData.parties[index];
-      if (systemData.parties.length <= 1) {
-        alert("Kam se kam ek party rehna zaroori hai!");
-        return;
-      }
+      if (systemData.parties.length <= 1) { alert("Kam se kam ek party rehna zaroori hai!"); return; }
       if (!confirm(`Kya aap party "${name}" ko delete karna chahte hain?`)) return;
-      
       if (!systemData.deletedIds) systemData.deletedIds = [];
       systemData.deletedIds.push("party_" + name);
-
       systemData.parties.splice(index, 1);
       logAction("Delete Party", `Deleted party: ${name}`);
-      saveLocal();
-      renderPartyDropdowns();
-      renderPartyManagerList();
-      renderSamaanTable();
-      syncCloud();
+      saveLocal(); renderPartyDropdowns(); renderPartyManagerList(); renderSamaanTable(); syncCloud();
     }
 
     function exportTableToCSV(type) {
@@ -3305,58 +2228,38 @@
       const bName = getActiveBookObj().name.replace(/\s+/g, '_');
       let csvContent = "";
       let filename = `${bName}_${type}_${new Date().toISOString().split('T')[0]}.csv`;
-
       if (type === 'repairing') {
         csvContent = "Date,Type,Category,Amount,Payment Ref,Reason,Logged By\n";
-        (data.repairing || []).forEach(r => {
-          csvContent += `"${r.date}","${r.type||'EXPENSE'}","${r.category||'General Expense'}","${r.amount}","${r.ref}","${(r.reason||'').replace(/"/g, '""')}","${r.updatedBy}"\n`;
-        });
+        (data.repairing || []).forEach(r => { csvContent += `"${r.date}","${r.type||'EXPENSE'}","${r.category||'General Expense'}","${r.amount}","${r.ref}","${(r.reason||'').replace(/"/g, '""')}","${r.updatedBy}"\n`; });
       } else if (type === 'labour_ledger') {
         csvContent = "Date,Worker,Work Details,Earned (+),Paid (-),Remarks,Status\n";
-        (data.labour || []).forEach(l => {
-          csvContent += `"${l.date}","${l.workerGroup}","${(l.remarks||'').replace(/"/g, '""')}","${l.totalCharge||0}","${l.hisaabTotal||0}","${l.remarks||''}","${l.paymentStatus}"\n`;
-        });
+        (data.labour || []).forEach(l => { csvContent += `"${l.date}","${l.workerGroup}","${(l.remarks||'').replace(/"/g, '""')}","${l.totalCharge||0}","${l.hisaabTotal||0}","${l.remarks||''}","${l.paymentStatus}"\n`; });
       } else if (type === 'labour_attendance') {
         csvContent = "Date,Worker,Labour Count,Labour Rate,Mistri Count,Mistri Rate,Total Charge,Remarks\n";
-        (data.labour || []).forEach(l => {
-          csvContent += `"${l.date}","${l.workerGroup}","${l.labourCount||0}","${l.labourCharge||0}","${l.mistriCount||0}","${l.mistriCharge||0}","${l.totalCharge||0}","${(l.remarks||'').replace(/"/g, '""')}"\n`;
-        });
+        (data.labour || []).forEach(l => { csvContent += `"${l.date}","${l.workerGroup}","${l.labourCount||0}","${l.labourCharge||0}","${l.mistriCount||0}","${l.mistriCharge||0}","${l.totalCharge||0}","${(l.remarks||'').replace(/"/g, '""')}"\n`; });
       } else if (type === 'samaan_ledger') {
         csvContent = "Date,Party (From),Item (Kya Aaya),Bill Amount,Paid Amount,Kisko Diya,Status,Remarks\n";
-        (data.samaan || []).forEach(s => {
-          csvContent += `"${s.date}","${s.refFrom||''}","${(s.samaanIn||'').replace(/"/g, '""')}","${s.amount||0}","${s.paidAmount||0}","${s.refTo||''}","${s.status||''}","${(s.reason||'').replace(/"/g, '""')}"\n`;
-        });
+        (data.samaan || []).forEach(s => { csvContent += `"${s.date}","${s.refFrom||''}","${(s.samaanIn||'').replace(/"/g, '""')}","${s.amount||0}","${s.paidAmount||0}","${s.refTo||''}","${s.status||''}","${(s.reason||'').replace(/"/g, '""')}"\n`; });
       }
-
       const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
       const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      link.href = URL.createObjectURL(blob); link.download = filename;
+      document.body.appendChild(link); link.click(); document.body.removeChild(link);
     }
 
     function downloadSystemBackupJSON() {
-      const backupPacket = {
-        meta: { app: "Guru Shraddha 2.0 Multi-Book", exportDate: new Date().toISOString(), activeBook: getActiveBookObj().name },
-        payload: systemData
-      };
+      const backupPacket = { meta: { app: "Guru Shraddha 2.0 Multi-Book", exportDate: new Date().toISOString(), activeBook: getActiveBookObj().name }, payload: systemData };
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupPacket, null, 2));
       const downloadAnchor = document.createElement('a');
       downloadAnchor.setAttribute("href", dataStr);
       downloadAnchor.setAttribute("download", `GuruShraddha_MultiBook_Backup_${new Date().toISOString().split('T')[0]}.json`);
-      document.body.appendChild(downloadAnchor);
-      downloadAnchor.click();
-      downloadAnchor.remove();
-      logAction("System Backup", "Downloaded full multi-book JSON backup file.");
-      renderLogs();
+      document.body.appendChild(downloadAnchor); downloadAnchor.click(); downloadAnchor.remove();
+      logAction("System Backup", "Downloaded full multi-book JSON backup file."); renderLogs();
     }
 
     function restoreSystemBackupJSON(event) {
       const file = event.target.files[0];
       if (!file) return;
-
       const reader = new FileReader();
       reader.onload = function(e) {
         try {
@@ -3364,25 +2267,14 @@
           const dataToRestore = parsed.payload || parsed;
           if (dataToRestore.books && dataToRestore.bookData) {
             if (confirm("Restore karne se backup ka pura data load ho jayega. Proceed karein?")) {
-              systemData = dataToRestore;
-              saveLocal();
-              renderBookSelectors();
-              renderExpenseCategoryDropdowns();
-              renderWorkerDropdowns();
-              renderPartyDropdowns();
-              renderAllViews();
-              syncCloud();
+              systemData = dataToRestore; saveLocal();
+              renderBookSelectors(); renderExpenseCategoryDropdowns(); renderWorkerDropdowns(); renderPartyDropdowns(); renderAllViews(); syncCloud();
               alert("System Backup successfully restored!");
             }
-          } else {
-            alert("Galat backup format! File me required fields nahi hain.");
-          }
-        } catch(err) {
-          alert("Error parsing JSON backup file: " + err.message);
-        }
+          } else alert("Galat backup format! File me required fields nahi hain.");
+        } catch(err) { alert("Error parsing JSON backup file: " + err.message); }
       };
-      reader.readAsText(file);
-      event.target.value = '';
+      reader.readAsText(file); event.target.value = '';
     }
 
     // --- AUDIT TRAIL LOGS ---
@@ -3390,21 +2282,13 @@
       const c = document.getElementById('logsContainer');
       if (!c) return;
       c.innerHTML = '';
-
       const dateFilter = document.getElementById('logsDateFilter')?.value || 'ALL';
       const searchKeyword = (document.getElementById('logsSearchInput')?.value || '').toLowerCase().trim();
-
-      const sortedLogs = [...(systemData.activityLogs || [])]
-        .filter(l => {
-          const matchesDate = checkDateInRange(l.timestampTime || l.timestamp, dateFilter, 'logsStartDate', 'logsEndDate', true);
-          let matchesSearch = true;
-          if (searchKeyword) {
-            const searchableText = `${l.action || ''} ${l.performedBy || ''} ${l.details || ''} ${l.book || ''}`.toLowerCase();
-            matchesSearch = searchableText.includes(searchKeyword);
-          }
-          return matchesDate && matchesSearch;
-        })
-        .sort((a,b) => (b.timestampTime || 0) - (a.timestampTime || 0));
+      const sortedLogs = [...(systemData.activityLogs || [])].filter(l => {
+        const matchesDate = checkDateInRange(l.timestampTime || l.timestamp, dateFilter, 'logsStartDate', 'logsEndDate', true);
+        const matchesSearch = !searchKeyword || `${l.action || ''} ${l.performedBy || ''} ${l.details || ''} ${l.book || ''}`.toLowerCase().includes(searchKeyword);
+        return matchesDate && matchesSearch;
+      }).sort((a,b) => (b.timestampTime || 0) - (a.timestampTime || 0));
 
       sortedLogs.forEach(l => {
         const item = document.createElement('div');
@@ -3427,8 +2311,7 @@
       select.innerHTML = '';
       systemData.members.forEach(m => {
         const opt = document.createElement('option');
-        opt.value = m.id;
-        opt.textContent = m.name;
+        opt.value = m.id; opt.textContent = m.name;
         if (currentMember && currentMember.id === m.id) opt.selected = true;
         select.appendChild(opt);
       });
@@ -3441,13 +2324,9 @@
       const pin = document.getElementById('loginPinInput').value.trim();
       const m = systemData.members.find(x => x.id === id);
       if (m && m.pin === pin) {
-        currentMember = m;
-        localStorage.setItem('gs_device_active_member', JSON.stringify(m));
-        updateMemberUI();
-        closeModal('memberLoginModal');
-      } else {
-        alert("Galat PIN! Dubara check karein.");
-      }
+        currentMember = m; localStorage.setItem('gs_device_active_member', JSON.stringify(m));
+        updateMemberUI(); closeModal('memberLoginModal');
+      } else alert("Galat PIN! Dubara check karein.");
     }
 
     function autoCheckMemberSession() {
@@ -3456,14 +2335,9 @@
         try {
           const parsed = JSON.parse(saved);
           const found = systemData.members.find(x => x.id === parsed.id);
-          if (found) {
-            currentMember = found;
-          } else {
-            currentMember = parsed;
-          }
+          currentMember = found || parsed;
         } catch(e) {}
       }
-      
       if (!currentMember && systemData.members.length > 0) {
         currentMember = systemData.members[0];
         localStorage.setItem('gs_device_active_member', JSON.stringify(currentMember));
@@ -3477,11 +2351,7 @@
     }
 
     function requireActiveMember() {
-      if (!currentMember) {
-        alert("Kripya pehle apna Member select karke PIN enter karein!");
-        showMemberLoginModal();
-        return false;
-      }
+      if (!currentMember) { alert("Kripya pehle apna Member select karke PIN enter karein!"); showMemberLoginModal(); return false; }
       return true;
     }
 
@@ -3489,13 +2359,11 @@
       const container = document.getElementById('membersList');
       if (!container) return;
       container.innerHTML = '';
-      systemData.members.forEach((m) => {
+      systemData.members.forEach(m => {
         const row = document.createElement('div');
         row.style = "display:flex; justify-content:space-between; align-items:center; background:var(--card-inner); padding:8px 12px; border-radius:8px; border:1px solid var(--border); margin-bottom:8px;";
         row.innerHTML = `
-          <div>
-            <strong>${m.name}</strong> <span class="badge" style="background:#243456; color:var(--accent); margin-left:6px;">PIN: ${m.pin}</span>
-          </div>
+          <div><strong>${m.name}</strong> <span class="badge" style="background:#243456; color:var(--accent); margin-left:6px;">PIN: ${m.pin}</span></div>
           <div style="display:flex; gap:6px;">
             <button class="small secondary" onclick="editMemberDetails('${m.id}')">Edit PIN</button>
             ${systemData.members.length > 1 ? `<button class="small danger" onclick="removeFamilyMember('${m.id}')">Delete</button>` : ''}
@@ -3507,36 +2375,25 @@
 
     function updateSyncBadge(text, color) {
       const el = document.getElementById('syncStatus');
-      if (el) {
-        el.textContent = `Status: ${text}`;
-        el.style.color = color;
-      }
+      if (el) { el.textContent = `Status: ${text}`; el.style.color = color; }
     }
 
     function switchTab(tabName, el) {
       document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
       document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
       const target = document.getElementById('tab-' + tabName);
-      if (target) {
-        target.classList.remove('hidden');
-      }
-      if (el) {
-        el.classList.add('active');
-      }
+      if (target) target.classList.remove('hidden');
+      if (el) el.classList.add('active');
     }
 
     function toggleForm(id) {
       const elem = document.getElementById(id);
-      if (elem) {
-        elem.classList.toggle('hidden');
-      }
+      if (elem) elem.classList.toggle('hidden');
     }
 
     function closeModal(id) {
       const elem = document.getElementById(id);
-      if (elem) {
-        elem.classList.add('hidden');
-      }
+      if (elem) elem.classList.add('hidden');
     }
 
     // --- APPLICATION STARTUP SEQUENCE ---
@@ -3547,36 +2404,22 @@
       renderWorkerDropdowns();
       renderPartyDropdowns();
       renderAllViews();
+      updateCalcMemoryBadges();
       autoCheckMemberSession();
-
-      if (sessionStorage.getItem('gs_master_unlocked') === 'true') {
-        unlockMasterGate(true);
-      }
-
-      if (getPatToken()) {
-        syncCloud();
-      } else {
-        updateSyncBadge("Token Required (Set in Settings)", "var(--warning)");
-      }
-
+      if (sessionStorage.getItem('gs_master_unlocked') === 'true') unlockMasterGate(true);
+      if (getPatToken()) syncCloud();
+      else updateSyncBadge("Token Required (Set in Settings)", "var(--warning)");
       startRealTimePolling();
     });
 
-    // Wake up instant sync when user switches back to app/tab
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && getPatToken() && !isSyncing) {
-        syncCloudSilent();
-      }
+      if (!document.hidden && getPatToken() && !isSyncing) syncCloudSilent();
     });
 
     function startRealTimePolling() {
-      if (syncIntervalTimer) {
-        clearInterval(syncIntervalTimer);
-      }
+      if (syncIntervalTimer) clearInterval(syncIntervalTimer);
       syncIntervalTimer = setInterval(() => {
-        if (getPatToken() && !isSyncing && !document.hidden) {
-          syncCloudSilent();
-        }
+        if (getPatToken() && !isSyncing && !document.hidden) syncCloudSilent();
       }, 3000);
     }
 
@@ -3585,123 +2428,39 @@
       if (local) {
         try {
           const parsed = JSON.parse(local);
-          if (parsed && parsed.books && parsed.bookData) {
-            systemData = parsed;
-          } else {
+          if (parsed && parsed.books && parsed.bookData) systemData = parsed;
+          else {
             systemData.activeBookId = "book_gs2";
             systemData.books = [
-              {
-                id: "book_gs2",
-                name: "GURU SHRADDHA 2.0",
-                createdAt: "2026-10-02",
-                updatedAtTime: Date.now()
-              },
-              {
-                id: "book_regular",
-                name: "REGULAR BOOK",
-                createdAt: "2026-10-02",
-                updatedAtTime: Date.now()
-              }
+              { id: "book_gs2", name: "GURU SHRADDHA 2.0", createdAt: "2026-10-02", updatedAtTime: Date.now() },
+              { id: "book_regular", name: "REGULAR BOOK", createdAt: "2026-10-02", updatedAtTime: Date.now() }
             ];
-            systemData.bookData = {
-              "book_gs2": initialSeedData,
-              "book_regular": {
-                repairing: [],
-                labour: [],
-                samaan: []
-              }
-            };
+            systemData.bookData = { "book_gs2": initialSeedData, "book_regular": { repairing: [], labour: [], samaan: [] } };
           }
-
-          if (!systemData.deletedIds) {
-            systemData.deletedIds = [];
-          }
-
+          if (!systemData.deletedIds) systemData.deletedIds = [];
           if (!systemData.bookData["book_gs2"] || !systemData.bookData["book_gs2"].repairing || systemData.bookData["book_gs2"].repairing.length === 0) {
             systemData.bookData["book_gs2"] = JSON.parse(JSON.stringify(initialSeedData));
           }
-
-          if (!systemData.bookData["book_regular"]) {
-            systemData.bookData["book_regular"] = {
-              repairing: [],
-              labour: [],
-              samaan: []
-            };
-          }
-
+          if (!systemData.bookData["book_regular"]) systemData.bookData["book_regular"] = { repairing: [], labour: [], samaan: [] };
           if (!systemData.members || systemData.members.length === 0) {
             systemData.members = [
-              {
-                id: "m_shubham",
-                name: "Agrawal Shubham",
-                pin: "1234",
-                role: "Head",
-                updatedAtTime: 1736553600000
-              },
-              {
-                id: "m_sister",
-                name: "Sister",
-                pin: "1234",
-                role: "Member",
-                updatedAtTime: 1736553600000
-              },
-              {
-                id: "m_father",
-                name: "Papa",
-                pin: "1234",
-                role: "Member",
-                updatedAtTime: 1736553600000
-              },
-              {
-                id: "m_mother",
-                name: "Mummy",
-                pin: "1234",
-                role: "Member",
-                updatedAtTime: 1736553600000
-              }
+              { id: "m_shubham", name: "Agrawal Shubham", pin: "1234", role: "Head", updatedAtTime: 1736553600000 },
+              { id: "m_sister", name: "Sister", pin: "1234", role: "Member", updatedAtTime: 1736553600000 },
+              { id: "m_father", name: "Papa", pin: "1234", role: "Member", updatedAtTime: 1736553600000 },
+              { id: "m_mother", name: "Mummy", pin: "1234", role: "Member", updatedAtTime: 1736553600000 }
             ];
           }
-
           if (!systemData.expenseCategories || systemData.expenseCategories.length === 0) {
-            systemData.expenseCategories = [
-              "Hardware & Plywood",
-              "Electric & Motor",
-              "Plumbing & Pipes",
-              "Tiles & Masonry",
-              "Vehicle & Repair",
-              "Food & Tiffin",
-              "Govt & DMC Fees",
-              "Advance Payment",
-              "General Expense",
-              "Rental Income",
-              "Other Income"
-            ];
+            systemData.expenseCategories = ["Hardware & Plywood","Electric & Motor","Plumbing & Pipes","Tiles & Masonry","Vehicle & Repair","Food & Tiffin","Govt & DMC Fees","Advance Payment","General Expense","Rental Income","Other Income"];
           }
           if (!systemData.workers || systemData.workers.length === 0) {
-            systemData.workers = [
-              "DESHKAR BHIYA",
-              "TEJU BHIYA",
-              "MANGLA BAI REZA SERVICES",
-              "NANDU BHIYA",
-              "DESHKARGS BHIYA"
-            ];
+            systemData.workers = ["DESHKAR BHIYA","TEJU BHIYA","MANGLA BAI REZA SERVICES","NANDU BHIYA","DESHKARGS BHIYA"];
           }
           if (!systemData.parties || systemData.parties.length === 0) {
-            systemData.parties = [
-              "SR TRADERS",
-              "HARIOM PIPES",
-              "MANOJ PLYWOOD",
-              "SHREE ANAND ELEC",
-              "HEMANT UNCLE SS PLYWOOD",
-              "RAMANI MOTORS",
-              "BAGDE"
-            ];
+            systemData.parties = ["SR TRADERS","HARIOM PIPES","MANOJ PLYWOOD","SHREE ANAND ELEC","HEMANT UNCLE SS PLYWOOD","RAMANI MOTORS","BAGDE"];
           }
           saveLocal();
-        } catch(e) {
-          console.error("Local parse error", e);
-          saveLocal();
-        }
+        } catch(e) { console.error("Local parse error", e); saveLocal(); }
       } else {
         saveLocal();
       }
